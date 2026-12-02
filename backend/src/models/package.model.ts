@@ -3,9 +3,22 @@ import { PACKAGE_CATEGORIES, PACKAGE_STATUS } from "../constants";
 
 const packageSchema = new Schema(
   {
-    agency: { type: Schema.Types.ObjectId, ref: "Agency", required: true },
-    destination: { type: Schema.Types.ObjectId, ref: "Destination", required: true },
-    title: { type: String, required: true, trim: true, maxlength: 150 },
+    agency: {
+      type: Schema.Types.ObjectId,
+      ref: "Agency",
+      required: true
+    },
+    destination: {
+      type: Schema.Types.ObjectId,
+      ref: "Destination",
+      required: true
+    },
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 150
+    },
     slug: { type: String, required: true, unique: true },
     summary: { type: String, trim: true, maxlength: 300, default: "" },
     description: { type: String, required: true },

@@ -3,6 +3,7 @@ import authRoutes from "./auth.routes";
 import usersRoutes from "./users.routes";
 import agenciesRoutes from "./agencies.routes";
 import destinationsRoutes from "./destinations.routes";
+import locationsRoutes from "./locations.routes";
 import packagesRoutes from "./packages.routes";
 import departuresRoutes from "./departures.routes";
 import bookingsRoutes from "./bookings.routes";
@@ -20,6 +21,7 @@ for (const r of [
   usersRoutes,
   agenciesRoutes,
   destinationsRoutes,
+  locationsRoutes,
   packagesRoutes,
   departuresRoutes,
   bookingsRoutes,

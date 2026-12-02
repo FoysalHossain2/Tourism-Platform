@@ -31,6 +31,7 @@ const schema = z
     ADMIN_PASSWORD: z.preprocess((val) => (val === "" ? undefined : val), z.string().min(12).optional()),
 
     // Optional integrations (not wired yet)
+    GEOAPIFY_API_KEY: z.string().optional(),
     CLOUDINARY_CLOUD_NAME: z.string().optional(),
     CLOUDINARY_API_KEY: z.string().optional(),
     CLOUDINARY_API_SECRET: z.string().optional(),

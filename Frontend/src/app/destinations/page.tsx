@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import './destinations.css';
 import { Outfit } from 'next/font/google';
 import Footer from '@/components/layout/Footer';
@@ -226,14 +227,22 @@ function SearchBar() {
         );
 }
 
-                export default function DestinationPage() {
+function DestinationContent() {
+  const searchParams = useSearchParams();
   const [places, setPlaces] = useState<MapPlace[]>(FALLBACK_PLACES);
-                const [tree, setTree] = useState<CountryRegions[]>([]);
-                const [openCountry, setOpenCountry] = useState<string | null>('Bangladesh');
-                const [loading, setLoading] = useState(false);
-                const [hoveredId, setHoveredId] = useState<string | null>(null);
-                const [mapTarget, setMapTarget] = useState<MapTarget | null>(null);
-                const abortRef = useRef<AbortController | null>(null);
+  const [tree, setTree] = useState<CountryRegions[]>([]);
+  const [openCountry, setOpenCountry] = useState<string | null>('Bangladesh');
+  const [loading, setLoading] = useState(false);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [mapTarget, setMapTarget] = useState<MapTarget | null>(() => {
+    const lat = Number(searchParams.get('lat'));
+    const lon = Number(searchParams.get('lon'));
+    if (Number.isFinite(lat) && Number.isFinite(lon) && lat !== 0 && lon !== 0) {
+      return { lat, lng: lon, zoom: 10 };
+    }
+    return null;
+  });
+  const abortRef = useRef<AbortController | null>(null);
 
   // Load Country -> Region tree once + initial destinations
   useEffect(() => {
@@ -418,4 +427,12 @@ function SearchBar() {
           <Footer />
         </>
         );
+}
+
+export default function DestinationPage() {
+  return (
+    <Suspense fallback={null}>
+      <DestinationContent />
+    </Suspense>
+  );
 }

@@ -21,5 +21,10 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
 });
 
+export const uploadPlaceImages = upload.fields([
+  { name: "coverImage", maxCount: 1 },
+  { name: "gallery", maxCount: 10 },
+]);
+
 export { upload };
 export default upload;
