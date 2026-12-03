@@ -33,8 +33,7 @@ export default function PlaceHoverCard({ place }: { place: MapPlace }) {
           {place.name}
         </h4>
         <p className="truncate text-[12px] text-gray-500">
-          {regionLabel ? `${regionLabel}, ` : ''}
-          {place.country}
+          {place.address || [regionLabel, place.country].filter(Boolean).join(', ')}
         </p>
         <div className="mt-1 flex items-center gap-1 text-[12px]">
           <span className="text-[#F59E0B]">★</span>
@@ -42,7 +41,7 @@ export default function PlaceHoverCard({ place }: { place: MapPlace }) {
           <span className="text-gray-500">({formatReviews(place.reviewCount)})</span>
         </div>
         <Link
-          href={place.slug ? `/destinations#${place.slug}` : '/destinations'}
+          href={`/destinations/${place.slug || place._id}`}
           className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold text-[#F4491E] hover:underline"
         >
           View Details →

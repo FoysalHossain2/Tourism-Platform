@@ -32,6 +32,7 @@ function GoogleMapInner({
   const mapRef = useRef<google.maps.Map | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mapLoaded, setMapLoaded] = useState(false);
 
   const emitBounds = useCallback(() => {
     const b = mapRef.current?.getBounds();
@@ -49,6 +50,7 @@ function GoogleMapInner({
   const onLoad = useCallback(
     (map: google.maps.Map) => {
       mapRef.current = map;
+      setMapLoaded(true);
     },
     [],
   );
@@ -68,11 +70,17 @@ function GoogleMapInner({
 
   // Pan & zoom when user selects a Region in the sidebar
   useEffect(() => {
-    if (target && mapRef.current) {
+    if (target && mapLoaded && mapRef.current) {
       mapRef.current.panTo({ lat: target.lat, lng: target.lng });
       mapRef.current.setZoom(target.zoom);
     }
-  }, [target]);
+  }, [target, mapLoaded]);
+
+  useEffect(() => {
+    if (target?.placeId && places.some((place) => place._id === target.placeId)) {
+      setSelectedId(target.placeId);
+    }
+  }, [target?.placeId, places]);
 
   if (loadError) {
     return (

@@ -8,4 +8,5 @@ export interface NormalizedLocation {
   countryCode: string;
   lat: number;
   lon: number;
+  destinationId?: string;
 }

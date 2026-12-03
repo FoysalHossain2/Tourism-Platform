@@ -26,5 +26,15 @@ export const uploadPlaceImages = upload.fields([
   { name: "gallery", maxCount: 10 },
 ]);
 
+const placePhotos = multer({
+  storage,
+  limits: { fileSize: 10 * 1024 * 1024, files: 20 },
+  fileFilter: (_req, file, cb) => {
+    if (file.mimetype.startsWith("image/")) cb(null, true);
+    else cb(new multer.MulterError("LIMIT_UNEXPECTED_FILE", file.fieldname));
+  },
+});
+
+export const uploadPlacePhotos = placePhotos.array("photos", 20);
 export { upload };
 export default upload;

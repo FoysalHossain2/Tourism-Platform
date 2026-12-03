@@ -60,7 +60,7 @@ export default function Footer() {
             {/* Brand Info */}
             <Box>
               <Box sx={{ mb: 2 }}>
-                <Logo text="Turie*" />
+                <Logo height={56} />
               </Box>
               <Typography sx={{ color: '#6B7280', fontSize: '0.9rem', lineHeight: 1.6, mb: 3, maxWidth: 280 }}>
                 This service has taken my business to a whole new level. The design and functionality and user friendly.

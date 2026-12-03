@@ -55,7 +55,7 @@ export default function Hero({ settings, hero }: { settings: SiteSettings; hero:
           }}
         >
           <TopBar settings={settings} />
-          <Header settings={settings} />
+          <Header />
 
           {/* centre content */}
           <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', py: { xs: 8, md: 6 }, gap: { xs: 2, md: 3 } }}>

@@ -12,7 +12,10 @@ export const PACKAGE_STATUS = ["draft", "pending_review", "published", "rejected
 export const PACKAGE_CATEGORIES = [
   "adventure", "beach", "culture", "nature", "religious", "city", "wildlife", "honeymoon", "family", "other",
 ] as const;
-export const DESTINATION_CATEGORIES = ["beach", "hill", "forest", "river", "heritage", "city", "island", "other"] as const;
+export const DESTINATION_CATEGORIES = [
+  "beach", "hill", "forest", "river", "heritage", "historical", "waterfall", "lake",
+  "religious", "desert", "park", "village", "nature", "city", "island", "other",
+] as const;
 
 export const DEPARTURE_STATUS = ["scheduled", "closed", "cancelled", "completed"] as const;
 export const BOOKING_STATUS = ["pending_payment", "confirmed", "cancelled", "expired", "completed"] as const;

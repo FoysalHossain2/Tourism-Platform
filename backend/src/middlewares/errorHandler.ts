@@ -1,6 +1,7 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { ZodError } from "zod";
 import mongoose from "mongoose";
+import multer from "multer";
 import { AppError } from "../utils/errors";
 import ApiError from "../utils/ApiError";
 import { logger } from "../utils/logger";
@@ -37,6 +38,10 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
       res, 400, "VALIDATION_ERROR", "Request validation failed",
       err.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
     );
+  }
+  if (err instanceof multer.MulterError) {
+    const status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    return send(res, status, "UPLOAD_ERROR", err.message);
   }
   if (err instanceof AppError) {
     return send(res, err.status, err.code, err.message, Array.isArray(err.details) ? err.details : []);

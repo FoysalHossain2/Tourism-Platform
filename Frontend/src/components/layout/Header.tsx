@@ -1,21 +1,22 @@
 import Link from 'next/link';
-import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
-import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
-import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import SearchIcon from '@mui/icons-material/Search';
-import DropdownButton from '@/components/common/DropdownButton';
 import Logo from '@/components/common/Logo';
 import MobileNav from './MobileNav';
 import UserNavDropdown from './UserNavDropdown';
-import type { SiteSettings } from '@/types';
 
-export default function Header({ settings }: { settings: SiteSettings }) {
+const navLinks = [
+  { label: 'Home', href: '/' },
+  { label: 'About', href: '/#about' },
+  { label: 'Blog', href: '/#blog' },
+  { label: 'Contact', href: '/#contact' },
+];
+
+export default function Header() {
   return (
     <Box
       component="header"
@@ -26,31 +27,38 @@ export default function Header({ settings }: { settings: SiteSettings }) {
       }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center' }}>
-        <MobileNav items={settings.navItems} />
+        <MobileNav items={navLinks} />
         <Stack component="nav" direction="row" spacing={4} sx={{ display: { xs: 'none', md: 'flex' } }}>
-          {settings.navItems.map((item, i) => (
-            <DropdownButton key={item.label} label={item.label} active={i === 0} options={item.children ?? []} />
-          ))}
+          {
+              navLinks.map((item, i) => (
+                <Typography
+                  key={item.label}
+                  component={Link}
+                  href={item.href}
+                  sx={{
+                    color: i === 0 ? '#FF4A1C' : '#111827',
+                    fontWeight: i === 0 ? 600 : 500,
+                    fontSize: 15,
+                    textDecoration: 'none',
+                    transition: 'color 0.15s ease',
+                    '&:hover': { color: '#FF4A1C' },
+                  }}
+                >
+                  {item.label}
+                </Typography>
+              ))
+            }
         </Stack>
       </Box>
 
       <Box sx={{ justifySelf: 'center' }}>
-        <Logo text={settings.logoText} />
+        <Logo height={48} />
       </Box>
 
       <Stack direction="row" alignItems="center" justifyContent="flex-end" spacing={{ xs: 0.5, md: 1.5 }}>
-        <IconButton aria-label="Cart" sx={{ display: { xs: 'none', sm: 'inline-flex' }, color: 'text.primary' }}>
-          <Badge
-            badgeContent={2}
-            color="primary"
-            sx={{ '& .MuiBadge-badge': { minWidth: 20, height: 20, fontSize: 12, fontWeight: 600, top: -4, right: -4, border: '2px solid #fff', boxSizing: 'content-box' } }}
-          >
-            <ShoppingCartOutlinedIcon sx={{ fontSize: 26 }} />
-          </Badge>
-        </IconButton>
         <UserNavDropdown />
-        <Button component={Link} href={settings.ctaHref} variant="contained" sx={{ px: { xs: 2, md: 3 }, height: 40, fontSize: 16, whiteSpace: 'nowrap' }}>
-          {settings.ctaLabel}
+        <Button component={Link} href="/add-place" variant="contained" sx={{ px: { xs: 2, md: 3 }, height: 40, fontSize: 16, whiteSpace: 'nowrap' }}>
+          Book a Tour
         </Button>
         <Divider orientation="vertical" flexItem sx={{ my: 2.25, ml: '14px !important', display: { xs: 'none', lg: 'block' } }} />
         <Stack direction="row" alignItems="center" spacing={0.75} sx={{ display: { xs: 'none', lg: 'flex' }, color: 'text.secondary', pl: 1 }}>

@@ -12,6 +12,7 @@ export interface NormalizedLocation {
   countryCode: string;
   lat: number;
   lon: number;
+  destinationId?: string;
 }
 
 const router = Router();
@@ -61,14 +62,50 @@ router.get("/locations/search", async (req: Request, res: Response): Promise<voi
   }
 
   const cacheKey = query.toLowerCase();
-  const cached = locationCache.get(cacheKey);
-  if (cached && cached.expiresAt > Date.now()) {
-    res.json({ source: "cache", results: cached.results });
-    return;
-  }
-
+  let localResults: NormalizedLocation[] = [];
   try {
-    let results: NormalizedLocation[] = [];
+    const rx = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+    const destinations = await Destination.find({
+      status: "active",
+      $or: [
+        { name: rx },
+        { country: rx },
+        { region: rx },
+        { division: rx },
+        { district: rx },
+        { address: rx },
+      ],
+    })
+      .limit(8)
+      .lean();
+
+    localResults = destinations
+      .filter((d) => Array.isArray(d.location?.coordinates) && d.location.coordinates.length === 2)
+      .map((d) => {
+        const [lon, lat] = d.location!.coordinates as [number, number];
+        const region = d.region || d.division || d.district || "";
+        return {
+          id: String(d._id),
+          destinationId: String(d._id),
+          formattedAddress: [d.name, region, d.country].filter(Boolean).join(", "),
+          name: d.name,
+          city: region,
+          state: region,
+          country: d.country,
+          countryCode: "",
+          lat,
+          lon,
+        };
+      });
+
+    const cached = locationCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      const merged = mergeResults(localResults, cached.results);
+      res.json({ source: "cache", results: merged });
+      return;
+    }
+
+    let remoteResults: NormalizedLocation[] = [];
 
     if (env.GEOAPIFY_API_KEY && env.GEOAPIFY_API_KEY !== "your_api_key_here") {
       const url = new URL("https://api.geoapify.com/v1/geocode/autocomplete");
@@ -80,9 +117,9 @@ router.get("/locations/search", async (req: Request, res: Response): Promise<voi
       const response = await fetch(url.toString(), { signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error(`Geoapify error ${response.status}`);
       const data = (await response.json()) as { features?: { properties: GeoapifyProps }[] };
-      results = (data.features ?? []).map((f) => normalizeGeoapify(f.properties));
+      remoteResults = (data.features ?? []).map((f) => normalizeGeoapify(f.properties));
     } else {
-      // Fallback: OpenStreetMap Photon API (free, no key) + local Destination matches
+      // Fallback: OpenStreetMap Photon API (free, no key).
       const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=8&lang=en`;
       const response = await fetch(url, { signal: AbortSignal.timeout(6000) }).catch(() => null);
 
@@ -101,7 +138,7 @@ router.get("/locations/search", async (req: Request, res: Response): Promise<voi
           }[];
         };
 
-        results = (data.features ?? []).map((f, idx) => {
+        remoteResults = (data.features ?? []).map((f, idx) => {
           const [lon, lat] = f.geometry.coordinates;
           const p = f.properties;
           const parts = [p.name, p.city, p.state, p.country].filter(Boolean);
@@ -119,40 +156,29 @@ router.get("/locations/search", async (req: Request, res: Response): Promise<voi
         });
       }
 
-      if (results.length === 0) {
-        const rx = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
-        const docs = await Destination.find({
-          status: "active",
-          $or: [{ name: rx }, { country: rx }, { region: rx }, { division: rx }],
-        })
-          .limit(8)
-          .lean();
-
-        results = docs
-          .filter((d) => Array.isArray(d.location?.coordinates) && d.location.coordinates.length === 2)
-          .map((d) => {
-            const [lon, lat] = d.location!.coordinates as [number, number];
-            const region = (d as any).region || d.division || "";
-            return {
-              id: String(d._id),
-              formattedAddress: [d.name, region, d.country].filter(Boolean).join(", "),
-              name: d.name,
-              city: region,
-              state: region,
-              country: d.country,
-              countryCode: "",
-              lat,
-              lon,
-            };
-          });
-      }
     }
 
-    locationCache.set(cacheKey, { expiresAt: Date.now() + CACHE_TTL_MS, results });
-    res.json({ source: "api", results });
+    locationCache.set(cacheKey, { expiresAt: Date.now() + CACHE_TTL_MS, results: remoteResults });
+    res.json({ source: "api", results: mergeResults(localResults, remoteResults) });
   } catch (err) {
+    if (localResults.length > 0) {
+      res.json({ source: "database", results: localResults });
+      return;
+    }
     res.status(502).json({ error: "Failed to fetch location data." });
   }
 });
+
+function mergeResults(local: NormalizedLocation[], remote: NormalizedLocation[]) {
+  const seen = new Set<string>();
+  return [...local, ...remote]
+    .filter((result) => {
+      const key = result.formattedAddress.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 8);
+}
 
 export default router;

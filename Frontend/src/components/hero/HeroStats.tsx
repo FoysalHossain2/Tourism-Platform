@@ -31,8 +31,6 @@ export default function HeroStats({ hero }: { hero: HeroData }) {
           top={<Rating value={hero.rating} readOnly size="small" sx={{ color: 'primary.main' }} />}
           value={hero.ratingLabel}
         />
-        <StatItem label={hero.mealLabel} value={hero.mealValue} divider />
-        <StatItem label={hero.callLabel} value={hero.callValue} divider />
       </Box>
       );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef, useMemo, Suspense } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import './destinations.css';
 import { Outfit } from 'next/font/google';
@@ -18,6 +19,7 @@ const FALLBACK_PLACES: MapPlace[] = [
     country: 'Bangladesh',
     region: 'Chattogram',
     category: 'beach',
+    description: "Relax on the world's longest natural sandy beach, enjoy fresh seafood, and take in the Bay of Bengal sunsets.",
     image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80',
     days: 3,
     people: '1-8',
@@ -32,6 +34,7 @@ const FALLBACK_PLACES: MapPlace[] = [
     country: 'Bangladesh',
     region: 'Chattogram',
     category: 'hill',
+    description: 'Explore misty mountain trails, indigenous culture, and sweeping views across the cloud-covered hills.',
     image: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80',
     days: 2,
     people: '1-6',
@@ -46,6 +49,7 @@ const FALLBACK_PLACES: MapPlace[] = [
     country: 'Bangladesh',
     region: 'Sylhet',
     category: 'forest',
+    description: 'Glide through a tranquil freshwater swamp forest, shaded by trees and surrounded by the waterways of Sylhet.',
     image: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&q=80',
     days: 2,
     people: '1-8',
@@ -60,6 +64,7 @@ const FALLBACK_PLACES: MapPlace[] = [
     country: 'Thailand',
     region: 'Chiang Mai',
     category: 'hill',
+    description: "Discover northern Thailand's mountain scenery, local hill communities, and peaceful countryside trails.",
     image: 'https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=800&q=80',
     days: 2,
     people: '1-8',
@@ -70,7 +75,6 @@ const FALLBACK_PLACES: MapPlace[] = [
   },
 ];
 
-const filters = ['Durations', 'Price', 'Activities', 'Type', 'Review'];
 
 const Chevron = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -98,12 +102,6 @@ const CalendarIcon = () => (
 );
 const UserIcon = () => (
   <Icon d={<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>} />
-);
-const UsersIcon = () => (
-  <Icon d={<><circle cx="9" cy="8" r="3.5" /><path d="M2 20a7 7 0 0 1 14 0" /><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6.3" /></>} />
-);
-const ClockIcon = () => (
-  <Icon d={<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>} />
 );
 const HeartIcon = () => (
   <Icon size={18} d={<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.7 0-3.3.8-4.5 2.2C10.8 3.8 9.200 3 7.500 3A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4 3 5.500l7 7Z" />} />
@@ -136,99 +134,92 @@ function SearchBar() {
   );
 }
 
-  function TourCard({
-    place,
-    isHovered,
-    onHoverStart,
-    onHoverEnd,
-  }: {
-    place: MapPlace;
-    isHovered: boolean;
-    onHoverStart: () => void;
-    onHoverEnd: () => void;
-  }) {
-    const imgUrl =
-      place.image ||
-      place.images?.[0]?.url ||
-      'https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=800&q=80';
-    const regionLabel = place.region || place.division || place.country;
-    const rating = place.rating ?? 4.8;
-    const reviewCount = place.reviewCount ?? 5;
-    const price = place.price && place.price > 0 ? place.price : 280;
 
-    return (
-        <article
-          id={place.slug}
-          onMouseEnter={onHoverStart}
-          onMouseLeave={onHoverEnd}
-          className={`overflow-hidden rounded-2xl bg-white shadow-[0_4px_24px_rgba(0,0,0,0.07)] transition ${isHovered ? 'ring-2-orange' : ''
-            }`}
+function TourCard({
+  place,
+  isHovered,
+  onHoverStart,
+  onHoverEnd,
+}: {
+  place: MapPlace;
+  isHovered: boolean;
+  onHoverStart: () => void;
+  onHoverEnd: () => void;
+}) {
+  const imgUrl =
+    place.image ||
+    place.images?.[0]?.url ||
+    'https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=800&q=80';
+  const regionLabel = place.region || place.division || place.country;
+  const rating = place.rating ?? 4.8;
+  const reviewCount = place.reviewCount ?? 5;
+  const description =
+    place.shortBio ||
+    place.description ||
+    `Discover the natural beauty and local highlights of ${place.name} in ${regionLabel}, ${place.country}.`;
+
+  return (
+    <article
+      id={place.slug}
+      onMouseEnter={onHoverStart}
+      onMouseLeave={onHoverEnd}
+      className={`overflow-hidden rounded-2xl bg-white shadow-[0_4px_24px_rgba(0,0,0,0.07)] transition ${isHovered ? 'ring-2-orange' : ''
+        }`}
+    >
+      <div className="relative h-[233px] w-full">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={imgUrl} alt={place.name} className="h-full w-full object-cover" />
+        <button
+          aria-label="Save to wishlist"
+          className="absolute right-3 top-3 flex h-[30px] w-[30px] items-center justify-center rounded-full bg-white text-gray-800 transition hover:text-[#F4491E]"
         >
-          <div className="relative h-[233px] w-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imgUrl} alt={place.name} className="h-full w-full object-cover" />
-            <button
-              aria-label="Save to wishlist"
-              className="absolute right-3 top-3 flex h-[30px] w-[30px] items-center justify-center rounded-full bg-white text-gray-800 transition hover:text-[#F4491E]"
-            >
-              <HeartIcon />
-            </button>
-          </div>
+          <HeartIcon />
+        </button>
+      </div>
 
-          <div className="p-6 pb-6">
-            <div className="flex items-center gap-2 text-[13px] text-gray-600">
-              <span className="flex gap-[2px]">
-                  {
-                    Array.from({ length: Math.round(rating) }).map((_, i) => (
-                      <Star key={i} />
-                    ))
-                  }
+      <div className="p-6 pb-6">
+        <div className="flex items-center gap-2 text-[13px] text-gray-600">
+          <span className="flex gap-[2px]">
+            {
+              Array.from({ length: Math.round(rating) }).map((_, i) => (
+                <Star key={i} />
+              ))
+            }
           </span>
-              <span>
-                {rating.toFixed(1)} ({String(reviewCount).padStart(2, '0')} Reviews)
-              </span>
-            </div>
+          <span>
+            {rating.toFixed(1)} ({String(reviewCount).padStart(2, '0')} Reviews)
+          </span>
+          {place.category && (
+            <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-medium capitalize text-orange-700">
+              {place.category}
+            </span>
+          )}
+        </div>
 
-            <h3 className="mt-3 min-h-[60px] text-[24px] font-medium leading-[30px] text-gray-900">
-              {place.name}
-            </h3>
+        <Link href={`/destinations/${place.slug || place._id}`} className="block">
+          <h3 className="mt-3 min-h-[60px] text-[24px] font-medium leading-[30px] text-gray-900 hover:text-[#F4491E]">
+            {place.name}
+          </h3>
+        </Link>
 
-            <div className="mt-4 flex items-center gap-2 text-[16px] text-gray-600">
-              <PinIcon />
-              <span>
-                {regionLabel}, {place.country}
-              </span>
-            </div>
-            <div className="mt-3 flex items-center gap-5 text-[16px] text-gray-600">
-              <span className="flex items-center gap-2">
-                <ClockIcon />
-                {place.days ?? 2} days
-              </span>
-              <span className="flex items-center gap-2">
-                <UsersIcon />
-                {place.people ?? '1-8'} user
-              </span>
-            </div>
+        <p className="mt-3 min-h-[72px] text-[14px] leading-6 text-gray-600">
+          {description}
+        </p>
 
-            <div className="mt-5 flex items-end justify-between border-t border-gray-200 pt-4">
-              <div>
-                <p className="text-[14px] text-gray-600">From:</p>
-                <p className="leading-none">
-                  <span className="text-[30px] font-semibold text-[#F4491E]">${price}</span>
-                  <span className="ml-1 text-[14px] text-gray-500">/person</span>
-                </p>
-              </div>
-              <button className="rounded-full border border-[#F4491E]/40 px-6 py-2 text-[15px] font-medium text-[#F4491E] transition hover:bg-[#F4491E] hover:text-white">
-                Book A tour
-              </button>
-            </div>
-          </div>
-        </article>
-        );
+        <div className="mt-3 flex items-center gap-2 text-[16px] text-gray-600">
+          <PinIcon />
+          <span>
+            {regionLabel}, {place.country}
+          </span>
+        </div>
+      </div>
+    </article>
+  );
 }
 
 function DestinationContent() {
   const searchParams = useSearchParams();
+  const destinationQuery = searchParams.get('q') ?? '';
   const [places, setPlaces] = useState<MapPlace[]>(FALLBACK_PLACES);
   const [tree, setTree] = useState<CountryRegions[]>([]);
   const [openCountry, setOpenCountry] = useState<string | null>('Bangladesh');
@@ -238,7 +229,7 @@ function DestinationContent() {
     const lat = Number(searchParams.get('lat'));
     const lon = Number(searchParams.get('lon'));
     if (Number.isFinite(lat) && Number.isFinite(lon) && lat !== 0 && lon !== 0) {
-      return { lat, lng: lon, zoom: 10 };
+      return { lat, lng: lon, zoom: 10, placeId: searchParams.get('placeId') ?? undefined };
     }
     return null;
   });
@@ -246,138 +237,128 @@ function DestinationContent() {
 
   // Load Country -> Region tree once + initial destinations
   useEffect(() => {
-                  fetch(`${API_URL}/destinations/regions`)
-                    .then((r) => (r.ok ? r.json() : null))
-                    .then((json) => {
-                      if (json?.data && Array.isArray(json.data) && json.data.length > 0) {
-                        setTree(json.data);
-                        setOpenCountry(json.data[0]._id);
-                      }
-                    })
-                    .catch(() => { });
-
-                fetch(`${API_URL}/destinations?limit=60`)
+    fetch(`${API_URL}/destinations/regions`)
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (json?.data && Array.isArray(json.data) && json.data.length > 0) {
-                  setPlaces(json.data);
+          setTree(json.data);
+          setOpenCountry(json.data[0]._id);
         }
       })
       .catch(() => { });
-  }, []);
+
+    const query = destinationQuery ? `&q=${encodeURIComponent(destinationQuery)}` : '';
+    fetch(`${API_URL}/destinations?limit=60${query}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (Array.isArray(json?.data)) {
+          setPlaces(json.data.length > 0 || destinationQuery ? json.data : FALLBACK_PLACES);
+        }
+      })
+      .catch(() => { });
+  }, [destinationQuery]);
 
   // Fetch places within map bounds (debounced in InteractiveMapView)
   const fetchByBounds = useCallback(async (bounds: MapBounds) => {
-                    abortRef.current?.abort();
-                  const controller = new AbortController();
-                  abortRef.current = controller;
-                  setLoading(true);
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setLoading(true);
 
-                  try {
+    try {
       const qs = new URLSearchParams({
-                    north: String(bounds.north),
-                  south: String(bounds.south),
-                  east: String(bounds.east),
-                  west: String(bounds.west),
-                  limit: '60',
+        north: String(bounds.north),
+        south: String(bounds.south),
+        east: String(bounds.east),
+        west: String(bounds.west),
+        limit: '60',
       }).toString();
 
-                  const res = await fetch(`${API_URL}/destinations?${qs}`, {
-                    signal: controller.signal,
+      const res = await fetch(`${API_URL}/destinations?${qs}`, {
+        signal: controller.signal,
       });
-                  if (!res.ok) return;
-                  const json = await res.json();
-                  if (Array.isArray(json?.data)) {
-                    setPlaces(json.data);
+      if (!res.ok) return;
+      const json = await res.json();
+      if (Array.isArray(json?.data)) {
+        setPlaces(json.data);
       }
     } catch (err: unknown) {
       if (err instanceof Error && err.name !== 'AbortError') {
-                    console.error('Failed to fetch destinations by bounds:', err);
+        console.error('Failed to fetch destinations by bounds:', err);
       }
     } finally {
-                    setLoading(false);
+      setLoading(false);
     }
   }, []);
 
   // Group visible places by Country -> Region
   const grouped = useMemo(() => {
-    const g: Record<string, Record<string, MapPlace[]>> = { };
-                  for (const p of places) {
+    const g: Record<string, Record<string, MapPlace[]>> = {};
+    for (const p of places) {
       const country = p.country || 'Other';
-                  const region = p.region || p.division || 'Other';
-                  g[country] ??= { };
-                  (g[country][region] ??= []).push(p);
+      const region = p.region || p.division || 'Other';
+      g[country] ??= {};
+      (g[country][region] ??= []).push(p);
     }
-                  return g;
+    return g;
   }, [places]);
 
-                  return (
-                  <>
-                    <main className={`${outfit.className} min-h-screen bg-white pt-[70px] text-gray-900`}>
-                      <div className="grid grid-cols-1 lg:grid-cols-2">
-                        {/* LEFT: scrolls with the page */}
-                        <section className="px-5 pb-16 pt-14 sm:px-8 lg:pl-[97px] lg:pr-[60px]">
-                          <h1 className="text-[40px] font-semibold leading-tight tracking-tight sm:text-[48px]">
-                            Travellers&apos; picks
-                          </h1>
+  return (
+    <>
+      <main className={`${outfit.className} min-h-screen bg-white pt-[70px] text-gray-900`}>
+        <div className="grid grid-cols-1 lg:grid-cols-2">
+          {/* LEFT: scrolls with the page */}
+          <section className="px-5 pb-16 pt-14 sm:px-8 lg:pl-[97px] lg:pr-[60px]">
+            <h1 className="text-[40px] font-semibold leading-tight tracking-tight sm:text-[48px]">
+              Travellers&apos; picks
+            </h1>
 
-                          <div className="mt-10">
-                            <SearchBar />
+            <div className="mt-10">
+              <SearchBar />
+            </div>
+
+            {/* Country -> Region Quick Navigation */}
+            {tree.length > 0 && (
+              <div className="mt-6 rounded-[10px] border border-gray-200 bg-[#F9FAFB] p-4">
+                <p className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-gray-500">
+                  Explore by Country &amp; Region
+                </p>
+                <div className="space-y-2">
+                  {tree.map((c) => {
+                    const isOpen = openCountry === c._id;
+                    return (
+                      <div key={c._id}>
+                        <button
+                          type="button"
+                          onClick={() => setOpenCountry(isOpen ? null : c._id)}
+                          className="flex items-center gap-2 text-[15px] font-semibold text-gray-900 hover:text-[#F4491E]"
+                        >
+                          <span>{c._id}</span>
+                          <span className="text-[12px] text-gray-500">{isOpen ? '▾' : '▸'}</span>
+                        </button>
+                        {isOpen && (
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {c.regions.map((r) => (
+                              <button
+                                key={r.name}
+                                type="button"
+                                onClick={() => setMapTarget({ lat: r.lat, lng: r.lng, zoom: 9 })}
+                                className="rounded-full border border-gray-200 bg-white px-3 py-1 text-[13px] font-medium text-gray-700 transition hover:border-[#F4491E] hover:text-[#F4491E]"
+                              >
+                                {r.name} ({r.count})
+                              </button>
+                            ))}
                           </div>
-
-                          {/* Country -> Region Quick Navigation */}
-                          {tree.length > 0 && (
-                            <div className="mt-6 rounded-[10px] border border-gray-200 bg-[#F9FAFB] p-4">
-                              <p className="mb-2 text-[13px] font-semibold uppercase tracking-wide text-gray-500">
-                                Explore by Country &amp; Region
-                              </p>
-                              <div className="space-y-2">
-                                {tree.map((c) => {
-                                  const isOpen = openCountry === c._id;
-                                  return (
-                                    <div key={c._id}>
-                                      <button
-                                        type="button"
-                                        onClick={() => setOpenCountry(isOpen ? null : c._id)}
-                                        className="flex items-center gap-2 text-[15px] font-semibold text-gray-900 hover:text-[#F4491E]"
-                                      >
-                                        <span>{c._id}</span>
-                                        <span className="text-[12px] text-gray-500">{isOpen ? '▾' : '▸'}</span>
-                                      </button>
-                                      {isOpen && (
-                                        <div className="mt-2 flex flex-wrap gap-2">
-                                          {c.regions.map((r) => (
-                                            <button
-                                              key={r.name}
-                                              type="button"
-                                              onClick={() => setMapTarget({ lat: r.lat, lng: r.lng, zoom: 9 })}
-                                              className="rounded-full border border-gray-200 bg-white px-3 py-1 text-[13px] font-medium text-gray-700 transition hover:border-[#F4491E] hover:text-[#F4491E]"
-                                            >
-                                              {r.name} ({r.count})
-                                            </button>
-                                          ))}
-                                        </div>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          )}
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <hr className="my-8 border-gray-200" />
 
-            <div className="flex flex-wrap gap-3">
-              {filters.map((f) => (
-                <button
-                  key={f}
-                  className="flex items-center gap-2 rounded-full border border-gray-200 px-5 py-[10px] text-[16px] text-gray-700 transition hover:border-gray-400"
-                >
-                  {f}
-                  <Chevron />
-                </button>
-              ))}
-            </div>
 
             <div className="mt-6 flex items-center justify-between">
               <p className="text-[15px] font-medium text-gray-600">
@@ -385,48 +366,48 @@ function DestinationContent() {
               </p>
             </div>
 
-            {/* Grouped Country -> Region Destination Cards */ }
-                              < div className = "mt-6 space-y-8" >
-                              {
-                                Object.entries(grouped).map(([country, regions]) => (
-                                  <div key={country}>
-                                    <h2 className="mb-3 text-[20px] font-semibold text-gray-900">{country}</h2>
-                                    {Object.entries(regions).map(([region, items]) => (
-                                      <div key={region} className="mb-6">
-                                        <h3 className="mb-3 text-[15px] font-medium text-gray-600">{region}</h3>
-                                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                                          {items.map((place) => (
-                                            <TourCard
-                                              key={place._id}
-                                              place={place}
-                                              isHovered={hoveredId === place._id}
-                                              onHoverStart={() => setHoveredId(place._id)}
-                                              onHoverEnd={() => setHoveredId(null)}
-                                            />
-                                          ))}
-                                        </div>
-                                      </div>
-                                    ))}
-                                  </div>
-              ))}
+            {/* Grouped Country -> Region Destination Cards */}
+            < div className="mt-6 space-y-8" >
+              {
+                Object.entries(grouped).map(([country, regions]) => (
+                  <div key={country}>
+                    <h2 className="mb-3 text-[20px] font-semibold text-gray-900">{country}</h2>
+                    {Object.entries(regions).map(([region, items]) => (
+                      <div key={region} className="mb-6">
+                        <h3 className="mb-3 text-[15px] font-medium text-gray-600">{region}</h3>
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                          {items.map((place) => (
+                            <TourCard
+                              key={place._id}
+                              place={place}
+                              isHovered={hoveredId === place._id}
+                              onHoverStart={() => setHoveredId(place._id)}
+                              onHoverEnd={() => setHoveredId(null)}
+                            />
+                          ))}
+                        </div>
                       </div>
-                    </section>
-
-              {/* RIGHT: pinned interactive Google Map */}
-              <aside className="relative hidden h-screen lg:sticky lg:top-[70px] lg:h-[calc(100vh-70px)] lg:block">
-                <InteractiveMapView
-                  places={places}
-                  hoveredId={hoveredId}
-                  setHoveredId={setHoveredId}
-                  onBoundsChange={fetchByBounds}
-                  target={mapTarget}
-                />
-              </aside>
+                    ))}
+                  </div>
+                ))}
             </div>
-          </main>
-          <Footer />
-        </>
-        );
+          </section>
+
+          {/* RIGHT: pinned interactive Google Map */}
+          <aside className="relative hidden h-screen lg:sticky lg:top-[70px] lg:h-[calc(100vh-70px)] lg:block">
+            <InteractiveMapView
+              places={places}
+              hoveredId={hoveredId}
+              setHoveredId={setHoveredId}
+              onBoundsChange={fetchByBounds}
+              target={mapTarget}
+            />
+          </aside>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
 }
 
 export default function DestinationPage() {

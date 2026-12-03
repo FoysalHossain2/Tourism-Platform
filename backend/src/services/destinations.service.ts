@@ -6,6 +6,13 @@ import { uniqueSlug } from "../utils/slug";
 import { Destination } from "../models/destination.model";
 
 const image = z.object({ url: z.string().url(), publicId: z.string().optional(), alt: z.string().max(200).optional() });
+const accommodation = z.object({
+  id: z.string().max(100),
+  type: z.enum(["hotel", "resort", "guesthouse", "homestay"]),
+  name: z.string().trim().min(2).max(150),
+  distanceKm: z.number().min(0).nullable(),
+  website: z.string().max(500),
+});
 const location = z.object({
   type: z.literal("Point").default("Point"),
   coordinates: z.tuple([z.number().min(-180).max(180), z.number().min(-90).max(90)]),
@@ -17,9 +24,13 @@ export const destinationBody = z.object({
   division: z.string().trim().max(100).optional(),
   district: z.string().trim().max(100).optional(),
   description: z.string().trim().max(10000).default(""),
+  shortBio: z.string().trim().max(120).optional(),
+  address: z.string().trim().max(500).optional(),
   image: z.string().url().optional(),
   images: z.array(image).max(20).default([]),
   category: z.enum(DESTINATION_CATEGORIES).default("other"),
+  visibility: z.enum(["approximate", "precise"]).default("precise"),
+  accommodations: z.array(accommodation).max(30).default([]),
   rating: z.number().min(0).max(5).default(4.8),
   reviewCount: z.number().int().min(0).default(0),
   price: z.number().min(0).default(0),
@@ -31,6 +42,25 @@ export const destinationBody = z.object({
   status: z.enum(["active", "inactive"]).default("active"),
 });
 export const destinationUpdate = destinationBody.partial();
+export const destinationSubmissionBody = z.object({
+  name: z.string().trim().min(2).max(150),
+  shortBio: z.string().trim().max(120),
+  description: z.string().trim().min(50).max(10000),
+  country: z.string().trim().min(2).max(100),
+  city: z.string().trim().min(2).max(100),
+  category: z.enum(DESTINATION_CATEGORIES),
+  address: z.string().trim().max(500),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  visibility: z.enum(["approximate", "precise"]),
+  accommodations: z.array(accommodation).max(30),
+  photos: z.array(z.object({
+    id: z.string().min(1).max(100),
+    name: z.string().max(200),
+    isCover: z.boolean(),
+    url: z.string().url().or(z.literal("")),
+  })).min(5).max(20),
+});
 
 export const destinationListQuery = paginationQuery.extend({
   q: z.string().trim().max(100).optional(),
@@ -135,6 +165,32 @@ export async function listDestinations(q: z.infer<typeof destinationListQuery>, 
     export async function createDestination(input: z.infer<typeof destinationBody>) {
       const slug = await uniqueSlug(Destination, input.name);
       return Destination.create({ ...input, slug });
+    }
+
+    export async function createDestinationSubmission(
+      input: z.infer<typeof destinationSubmissionBody>,
+      images: z.infer<typeof image>[],
+    ) {
+      const slug = await uniqueSlug(Destination, input.name);
+      const coverIndex = input.photos.findIndex((photo) => photo.isCover);
+      const coverImage = images[coverIndex >= 0 ? coverIndex : 0];
+
+      return Destination.create({
+        name: input.name,
+        shortBio: input.shortBio,
+        description: input.description,
+        country: input.country,
+        region: input.city,
+        address: input.address,
+        category: input.category,
+        visibility: input.visibility,
+        accommodations: input.accommodations,
+        location: { type: "Point", coordinates: [input.lng, input.lat] },
+        image: coverImage.url,
+        images,
+        slug,
+        status: "pending_review",
+      });
     }
 
     export async function updateDestination(id: string, input: z.infer<typeof destinationUpdate>) {

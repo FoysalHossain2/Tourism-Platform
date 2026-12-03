@@ -8,7 +8,7 @@ export const defaultSettings: SiteSettings = {
   languages: ['English', 'Español', 'Français'],
   currencies: ['USD', 'EUR', 'GBP'],
   ctaLabel: 'Book a Tour',
-  ctaHref: '#',
+  ctaHref: '/add-place',
   navItems: [
     { label: 'Home', href: '/', children: [{ label: 'Home One', href: '/' }, { label: 'Home Two', href: '#' }] },
     { label: 'Detonations', href: '/destinations', children: [{ label: 'Asia', href: '/destinations' }, { label: 'Europe', href: '/destinations' }, { label: 'Africa', href: '/destinations' }] },

@@ -40,6 +40,10 @@ app.use(
 );
 
 // Serve static assets from public folder
+app.use("/temp", (_req, res, next) => {
+  res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  next();
+});
 app.use(express.static("public"));
 
 // Health checks (before rate limiting so orchestrators are never throttled)

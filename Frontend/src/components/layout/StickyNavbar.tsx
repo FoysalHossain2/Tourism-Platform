@@ -9,54 +9,15 @@ import Button from '@mui/material/Button';
 import InputBase from '@mui/material/InputBase';
 import SearchIcon from '@mui/icons-material/Search';
 import Logo from '@/components/common/Logo';
-import DropdownButton from '@/components/common/DropdownButton';
+import Typography from '@mui/material/Typography';
 import UserNavDropdown from './UserNavDropdown';
 import MobileNav from './MobileNav';
 
 const navItems = [
-  {
-    label: 'Home',
-    href: '/',
-    children: [
-      { label: 'Home One', href: '/' },
-      { label: 'Home Two', href: '/' },
-    ],
-  },
-  {
-    label: 'Detonations',
-    href: '/destinations',
-    children: [
-      { label: 'All Destinations', href: '/destinations' },
-      { label: 'Asia', href: '/destinations' },
-      { label: 'Europe', href: '/destinations' },
-      { label: 'Africa', href: '/destinations' },
-    ],
-  },
-  {
-    label: 'Tour Listing',
-    href: '/destinations',
-    active: true,
-    children: [
-      { label: 'Tour Grid', href: '/destinations' },
-      { label: 'Tour List', href: '/destinations' },
-    ],
-  },
-  {
-    label: 'Blog',
-    href: '#',
-    children: [
-      { label: 'Blog Grid', href: '#' },
-      { label: 'Blog Details', href: '#' },
-    ],
-  },
-  {
-    label: 'Page',
-    href: '#',
-    children: [
-      { label: 'About Us', href: '#' },
-      { label: 'Contact', href: '#' },
-    ],
-  },
+  { label: 'Home', href: '/' },
+  { label: 'About', href: '/#about' },
+  { label: 'Blog', href: '/#blog' },
+  { label: 'Contact', href: '/#contact' },
 ];
 
 export default function StickyNavbar() {
@@ -78,6 +39,8 @@ export default function StickyNavbar() {
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  if (pathname.startsWith('/add-place')) return null;
 
   return (
     <Box
@@ -101,50 +64,48 @@ export default function StickyNavbar() {
           mx: 'auto',
           height: 70,
           px: { xs: 2, sm: 3, md: 4 },
-          display: 'flex',
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr auto', md: '1fr auto 1fr' },
           alignItems: 'center',
-          justifyContent: 'space-between',
           gap: 2,
         }}
       >
-        {/* Left: Mobile Nav + Logo + Nav Links */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, md: 4 } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Box sx={{ display: { xs: 'block', md: 'none' } }}>
             <MobileNav items={navItems} />
           </Box>
-
-          <Logo text="Turie*" />
-
-          <Stack
-            component="nav"
-            direction="row"
-            spacing={3}
-            sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center' }}
-          >
-            {navItems.map((item) => {
-              const isCurrent =
-                (item.label === 'Detonations' && pathname === '/destinations') ||
-                item.active;
-              return (
-                <DropdownButton
-                  key={item.label}
-                  label={item.label}
-                  active={isCurrent}
-                  options={item.children ?? []}
-                  sx={{
-                    color: isCurrent ? '#FF4A1C !important' : '#111827',
-                    fontWeight: isCurrent ? 600 : 500,
-                    fontSize: 15,
-                  }}
-                />
-              );
-            })}
-          </Stack>
+          <Logo height={46} />
         </Box>
 
-        {/* Right: Search Pill + Phone Call Button + User Icon */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
-          {/* Search Pill Input */}
+        <Stack
+          component="nav"
+          direction="row"
+          spacing={3.5}
+          sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', justifySelf: 'center' }}
+        >
+          {navItems.map((item) => {
+            const isCurrent = pathname === item.href;
+            return (
+              <Typography
+                key={item.label}
+                component={Link}
+                href={item.href}
+                sx={{
+                  color: isCurrent ? '#FF4A1C' : '#111827',
+                  fontWeight: isCurrent ? 600 : 500,
+                  fontSize: 15,
+                  textDecoration: 'none',
+                  transition: 'color 0.15s ease',
+                  '&:hover': { color: '#FF4A1C' },
+                }}
+              >
+                {item.label}
+              </Typography>
+            );
+          })}
+        </Stack>
+
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: { xs: 1, sm: 2 } }}>
           <Box
             sx={{
               display: { xs: 'none', lg: 'flex' },
@@ -171,10 +132,9 @@ export default function StickyNavbar() {
             />
           </Box>
 
-          {/* Phone Call Button */}
           <Button
-            component="a"
-            href="tel:+14065550120"
+            component={Link}
+            href="/add-place"
             sx={{
               bgcolor: '#FF4A1C',
               color: '#FFFFFF',
@@ -192,10 +152,9 @@ export default function StickyNavbar() {
               },
             }}
           >
-            (406) 555-0120
+            {isVisible ? 'Book a Tour' : 'Explore & Share'}
           </Button>
 
-          {/* User Nav Dropdown */}
           <UserNavDropdown />
         </Box>
       </Box>

@@ -6,6 +6,8 @@ export interface MapPlace {
   region?: string;
   division?: string;
   category?: string;
+  shortBio?: string;
+  address?: string;
   description?: string;
   image?: string;
   images?: { url: string; alt?: string }[];
@@ -43,4 +45,5 @@ export interface MapTarget {
   lat: number;
   lng: number;
   zoom: number;
+  placeId?: string;
 }
