@@ -152,7 +152,7 @@ export default function StickyNavbar() {
               },
             }}
           >
-            {isVisible ? 'Book a Tour' : 'Explore & Share'}
+            Add Beautiful Places
           </Button>
 
           <UserNavDropdown />

@@ -13,6 +13,9 @@ const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', display: 
 export const metadata: Metadata = {
   title: 'Torisom – Find Amazing Travel Spots',
   description: 'Find amazing travel spots around the globe.',
+  icons: {
+    icon: '/images/torisom-logo.png',
+  },
 };
 
   export default function RootLayout({

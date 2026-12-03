@@ -58,7 +58,7 @@ export default function Header() {
       <Stack direction="row" alignItems="center" justifyContent="flex-end" spacing={{ xs: 0.5, md: 1.5 }}>
         <UserNavDropdown />
         <Button component={Link} href="/add-place" variant="contained" sx={{ px: { xs: 2, md: 3 }, height: 40, fontSize: 16, whiteSpace: 'nowrap' }}>
-          Book a Tour
+          Add Beautiful Places
         </Button>
         <Divider orientation="vertical" flexItem sx={{ my: 2.25, ml: '14px !important', display: { xs: 'none', lg: 'block' } }} />
         <Stack direction="row" alignItems="center" spacing={0.75} sx={{ display: { xs: 'none', lg: 'flex' }, color: 'text.secondary', pl: 1 }}>

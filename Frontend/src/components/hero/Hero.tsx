@@ -10,6 +10,10 @@ import SearchBar from './SearchBar';
 import type { HeroData, SiteSettings } from '@/types';
 
 export default function Hero({ settings, hero }: { settings: SiteSettings; hero: HeroData }) {
+  const heading = hero.heading?.trim().toLowerCase() === 'beautiful places'
+    ? 'Book a Tour'
+    : hero.heading;
+
   return (
     <Box
       component="section"
@@ -60,7 +64,7 @@ export default function Hero({ settings, hero }: { settings: SiteSettings; hero:
           {/* centre content */}
           <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', py: { xs: 8, md: 6 }, gap: { xs: 2, md: 3 } }}>
               <Typography variant="h1" sx={{ whiteSpace: { sm: 'pre-line' }, textShadow: '0 2px 20px rgba(0,0,0,.35)' }}>
-                {hero.heading}
+                {heading}
               </Typography>
               <Typography sx={{ fontSize: { xs: 16, md: 18 }, fontWeight: 500, textShadow: '0 1px 10px rgba(0,0,0,.3)' }}>
                 {hero.subheading}

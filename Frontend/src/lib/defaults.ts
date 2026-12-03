@@ -7,7 +7,7 @@ export const defaultSettings: SiteSettings = {
   promo: '50% Special Offers On all word Tours',
   languages: ['English', 'Español', 'Français'],
   currencies: ['USD', 'EUR', 'GBP'],
-  ctaLabel: 'Book a Tour',
+  ctaLabel: 'Add Beautiful Places',
   ctaHref: '/add-place',
   navItems: [
     { label: 'Home', href: '/', children: [{ label: 'Home One', href: '/' }, { label: 'Home Two', href: '#' }] },
@@ -19,7 +19,7 @@ export const defaultSettings: SiteSettings = {
 };
 
 export const defaultHero: HeroData = {
-  heading: 'Do you more with\ntuire today!',
+  heading: 'Book a Tour',
   subheading: 'Find Amazing Travel Spots Around The Globe',
   background: null,
   stripImage: '/images/dest-positano.jpg',
