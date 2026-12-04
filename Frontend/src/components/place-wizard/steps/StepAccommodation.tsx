@@ -30,7 +30,7 @@ export default function StepAccommodation({ draft, update }: StepProps) {
           return (
             <button key={id} type="button" role="radio" aria-checked={on} onClick={() => setType(id)}
               className={`flex flex-col items-start gap-6 rounded-2xl border p-4 text-left transition
-                ${on ? 'border-2 border-neutral-900 bg-neutral-50 p-[15px]' : 'border-neutral-300 hover:border-neutral-900'}`}>
+              ${on ? 'border-2 border-[#FF4A1C] bg-[#FF4A1C]/5 p-[15px] text-[#FF4A1C]' : 'border-neutral-300 hover:border-[#FF4A1C]'}`}>
               <Icon className="h-7 w-7" strokeWidth={1.5} /><span className="font-medium">{label}</span>
             </button>
           );
@@ -48,7 +48,7 @@ export default function StepAccommodation({ draft, update }: StepProps) {
           </Field>
         </div>
         <button type="button" onClick={add} disabled={name.trim().length < 2}
-          className="inline-flex w-fit items-center gap-2 rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40">
+          className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#FF4A1C] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#E03D12] disabled:opacity-40">
           <Plus className="h-4 w-4" />Add accommodation
         </button>
       </div>

@@ -11,6 +11,13 @@ import type { CountryRegions, MapBounds, MapPlace, MapTarget } from '@/component
 
 const outfit = Outfit({ subsets: ['latin'], weight: ['400', '500', '600', '700'] });
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+const BACKEND_ORIGIN = API_URL.replace(/\/api\/v1\/?$/, '');
+
+function resolveImageUrl(url?: string): string {
+  if (!url) return 'https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=800&q=80';
+  if (url.startsWith('/temp/') || url.startsWith('/uploads/')) return `${BACKEND_ORIGIN}${url}`;
+  return url;
+}
 
 const FALLBACK_PLACES: MapPlace[] = [
   {

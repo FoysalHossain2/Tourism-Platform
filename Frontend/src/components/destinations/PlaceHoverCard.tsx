@@ -9,11 +9,15 @@ function formatReviews(count?: number): string {
   return `${count} reviews`;
 }
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+const BACKEND_ORIGIN = API_URL.replace(/\/api\/v1\/?$/, '');
+
 export default function PlaceHoverCard({ place }: { place: MapPlace }) {
-  const imgUrl =
+  const rawImg =
     place.image ||
     place.images?.[0]?.url ||
     'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=400&q=80';
+  const imgUrl = rawImg.startsWith('/temp/') || rawImg.startsWith('/uploads/') ? `${BACKEND_ORIGIN}${rawImg}` : rawImg;
   const regionLabel = place.region || place.division || '';
   const rating = (place.rating ?? 4.8).toFixed(1);
 

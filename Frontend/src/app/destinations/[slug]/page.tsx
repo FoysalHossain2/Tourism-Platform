@@ -93,10 +93,12 @@ export default async function DestinationDetailsPage({
     location: { type: 'Point', coordinates: [91.981, 21.4272] },
   };
 
-  const mainImg = place.image || place.images?.[0]?.url || FALLBACK_GALLERY[0];
+  const BACKEND_ORIGIN = API_URL.replace(/\/api\/v1\/?$/, '');
+  const resolveUrl = (u: string) => (u.startsWith('/temp/') || u.startsWith('/uploads/') ? `${BACKEND_ORIGIN}${u}` : u);
+  const mainImg = resolveUrl(place.image || place.images?.[0]?.url || FALLBACK_GALLERY[0]);
   const gallery = [
     mainImg,
-    ...(place.images?.slice(1).map((i) => i.url) ?? []),
+    ...(place.images?.slice(1).map((i) => resolveUrl(i.url)) ?? []),
     ...FALLBACK_GALLERY,
   ].slice(0, 5);
 
@@ -311,10 +313,10 @@ export default async function DestinationDetailsPage({
                   {(place.highlights && place.highlights.length > 0
                     ? place.highlights
                     : [
-                        'Scenic viewpoints and iconic landmarks',
-                        'Authentic local cultural experience',
-                        'Hassle-free transport and entry coordination',
-                      ]
+                      'Scenic viewpoints and iconic landmarks',
+                      'Authentic local cultural experience',
+                      'Hassle-free transport and entry coordination',
+                    ]
                   ).map((h) => (
                     <Typography key={h} sx={{ color: '#4B5563', fontSize: '0.94rem' }}>
                       • {h}

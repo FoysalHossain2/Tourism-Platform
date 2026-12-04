@@ -17,7 +17,7 @@ export default function WizardNavigation({ step, total, nextLabel, busy, onBack,
         Back
       </button>
       <button type="button" onClick={onNext} disabled={busy}
-        className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-7 py-3 text-sm font-semibold text-white hover:bg-black disabled:opacity-60">
+        className="inline-flex items-center gap-2 rounded-lg bg-[#FF4A1C] px-7 py-3 text-sm font-semibold text-white hover:bg-[#E03D12] disabled:opacity-60">
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         {nextLabel ?? (step === total ? 'Submit for review' : 'Next')}
       </button>

@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useRef } from 'react';
-import L from 'leaflet';
-// import 'leaflet/dist/leaflet.css';
+
+import { useCallback, useEffect, useRef } from 'react';
+import { GoogleMap, useJsApiLoader, MarkerF, CircleF } from '@react-google-maps/api';
 
 interface Props {
   lat: number;
@@ -12,87 +12,96 @@ interface Props {
   className?: string;
 }
 
-const pinIcon = L.divIcon({
-  className: '',
-  iconSize: [40, 48],
-  iconAnchor: [20, 46],
-  html: `<svg width="40" height="48" viewBox="0 0 40 48" xmlns="http://www.w3.org/2000/svg">
-    <path d="M20 46C20 46 4 28 4 18a16 16 0 0 1 32 0c0 10-16 28-16 28z" fill="#111827" stroke="#fff" stroke-width="2"/>
-    <circle cx="20" cy="18" r="6" fill="#fff"/></svg>`,
-});
+const containerStyle = { width: '100%', height: '100%' };
 
 export default function MapPicker({ lat, lng, onChange, approximate, zoom = 14, className }: Props) {
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY || '';
   const interactive = !!onChange;
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const positionRef = useRef({ lat, lng, zoom });
-  const onChangeRef = useRef(onChange);
-  positionRef.current = { lat, lng, zoom };
-  onChangeRef.current = onChange;
+  const mapRef = useRef<google.maps.Map | null>(null);
 
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
+    const { isLoaded, loadError } = useJsApiLoader({
+      id: 'turie-google-map',
+      googleMapsApiKey: apiKey,
+    });
 
-    const position = positionRef.current;
-    const map = L.map(container, {
-      scrollWheelZoom: interactive,
-      dragging: true,
-      zoomControl: true,
-    }).setView(
-      [position.lat, position.lng],
-      approximate ? 14 : position.zoom,
-    );
-    mapRef.current = map;
+    const onLoad = useCallback((map: google.maps.Map) => {
+      mapRef.current = map;
+    }, []);
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map);
+      useEffect(() => {
+        if (mapRef.current) {
+          mapRef.current.panTo({ lat, lng });
+        }
+      }, [lat, lng]);
 
-    if (approximate) {
-      L.circle([position.lat, position.lng], {
-        radius: 500,
-        color: '#059669',
-        fillColor: '#10b981',
-        fillOpacity: 0.25,
-        weight: 2,
-      }).addTo(map);
-    } else {
-      const marker = L.marker([position.lat, position.lng], {
-        icon: pinIcon,
-        draggable: interactive,
-      }).addTo(map);
-
-      if (interactive) {
-        marker.on('dragend', () => {
-          const point = marker.getLatLng();
-          onChangeRef.current?.(point.lat, point.lng);
-        });
+      if (!apiKey) {
+        return (
+          <div className={`flex h-full w-full items-center justify-center rounded-3xl bg-neutral-100 p-4 text-center text-sm text-neutral-600 ${className ?? ''}`}>
+            Add <code className="mx-1 rounded bg-white px-1.5 py-0.5">NEXT_PUBLIC_GOOGLE_MAPS_KEY</code> in <code className="mx-1 rounded bg-white px-1.5 py-0.5">Frontend/.env.local</code> to load Google Maps.
+          </div>
+        );
       }
+
+  if (loadError) {
+    return (
+      <div className={`flex h-full w-full items-center justify-center rounded-3xl bg-neutral-100 p-4 text-center text-sm text-red-600 ${className ?? ''}`}>
+        Unable to load Google Maps. Check your API key restrictions.
+      </div>
+    );
+  }
+
+    if (!isLoaded) {
+      return (
+        <div className={`flex h-full w-full items-center justify-center rounded-3xl bg-neutral-100 text-sm text-neutral-500 ${className ?? ''}`}>
+          Loading Google Map...
+        </div>
+      );
     }
-
-    const handleClick = (event: L.LeafletMouseEvent) => {
-      onChangeRef.current?.(event.latlng.lat, event.latlng.lng);
-    };
-    if (interactive) map.on('click', handleClick);
-
-    return () => {
-      map.remove();
-      if (mapRef.current === map) mapRef.current = null;
-    };
-  }, [approximate, interactive]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    const center = map.getCenter();
-    if (Math.abs(center.lat - lat) > 1e-6 || Math.abs(center.lng - lng) > 1e-6) {
-      map.panTo([lat, lng]);
-    }
-  }, [lat, lng]);
 
   return (
-    <div ref={containerRef} className={`z-0 h-full w-full rounded-3xl ${className ?? ''}`} />
+    <div className={`h-full w-full overflow-hidden rounded-3xl ${className ?? ''}`}>
+      <GoogleMap
+        mapContainerStyle={containerStyle}
+        center={{ lat, lng }}
+        zoom={approximate ? 14 : zoom}
+        onLoad={onLoad}
+        onClick={(e) => {
+          if (interactive && e.latLng) {
+            onChange(e.latLng.lat(), e.latLng.lng());
+          }
+        }}
+        options={{
+          disableDefaultUI: !interactive,
+          zoomControl: true,
+          streetViewControl: false,
+          mapTypeControl: false,
+          gestureHandling: interactive ? 'greedy' : 'cooperative',
+        }}
+      >
+        {approximate ? (
+          <CircleF
+            center={{ lat, lng }}
+            radius={500}
+            options={{
+              strokeColor: '#059669',
+              strokeOpacity: 0.8,
+              strokeWeight: 2,
+              fillColor: '#10b981',
+              fillOpacity: 0.25,
+            }}
+          />
+        ) : (
+          <MarkerF
+            position={{ lat, lng }}
+            draggable={interactive}
+            onDragEnd={(e) => {
+              if (interactive && e.latLng) {
+                onChange(e.latLng.lat(), e.latLng.lng());
+              }
+            }}
+          />
+        )}
+      </GoogleMap>
+    </div>
   );
 }

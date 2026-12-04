@@ -74,26 +74,7 @@ const POPULAR_PLACES: PresetPlace[] = [
     color: '#15803D',
     icon: 'monument',
   },
-  {
-    id: 'mississauga',
-    title: 'Mississauga, Canada',
-    subtitle: 'For a tour abroad',
-    lat: 43.589,
-    lon: -79.6441,
-    bg: '#FDF6EE',
-    color: '#D97706',
-    icon: 'mountain',
-  },
-  {
-    id: 'montreal',
-    title: 'Downtown Montreal, Canada',
-    subtitle: 'For sights like Notre-Dame',
-    lat: 45.5017,
-    lon: -73.5673,
-    bg: '#FDF2F2',
-    color: '#EA580C',
-    icon: 'city',
-  },
+
 ];
 
 function LandmarkIcon({ type, color }: { type: PresetPlace['icon']; color: string }) {
@@ -192,10 +173,52 @@ export default function SearchBar({ destinationPlaceholder, datePlaceholder }: P
         setResults(data.results ?? []);
         setActiveIndex(-1);
       } catch (err) {
-        if ((err as Error).name !== 'AbortError') {
-          setResults([]);
-          setError((err as Error).message || 'Failed to fetch locations.');
+        if ((err as Error).name === 'AbortError') return;
+        // Fallback to Photon (OpenStreetMap) if backend is offline/unreachable
+        try {
+          const photonRes = await fetch(
+            `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en`,
+            { signal: controller.signal }
+          );
+          if (photonRes.ok) {
+            const photonData = (await photonRes.json()) as {
+              features?: {
+                geometry: { coordinates: [number, number] };
+                properties: {
+                  osm_id?: number;
+                  name?: string;
+                  city?: string;
+                  state?: string;
+                  country?: string;
+                  countrycode?: string;
+                };
+              }[];
+            };
+            const fallbackResults: NormalizedLocation[] = (photonData.features ?? []).map((f, idx) => {
+              const [lon, lat] = f.geometry.coordinates;
+              const p = f.properties;
+              const parts = [p.name, p.city, p.state, p.country].filter(Boolean);
+              return {
+                id: String(p.osm_id ?? `${lat},${lon}-${idx}`),
+                formattedAddress: Array.from(new Set(parts)).join(', '),
+                name: p.name || '',
+                city: p.city || '',
+                state: p.state || '',
+                country: p.country || '',
+                countryCode: (p.countrycode || '').toUpperCase(),
+                lat,
+                lon,
+              };
+            });
+            setResults(fallbackResults);
+            setActiveIndex(-1);
+            return;
+          }
+        } catch {
+          // Ignore fallback errors
         }
+        setResults([]);
+        setError('Unable to reach location service. Make sure the backend server is running.');
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -377,164 +400,164 @@ export default function SearchBar({ destinationPlaceholder, datePlaceholder }: P
                   </Typography>
                 )}
               </Box>
-                {
-                  error?(
-                <Typography sx = {{ px: 1.5, py: 2, fontSize: '0.85rem', color: '#DC2626' }} >
-                { error }
-                </Typography>
-          ) : results.length === 0 && !loading ? (
-          <Typography sx={{ px: 1.5, py: 2, fontSize: '0.88rem', color: '#6B7280' }}>
-            No matching places found. Try another city or country.
-          </Typography>
+              {
+                error ? (
+                  <Typography sx={{ px: 1.5, py: 2, fontSize: '0.85rem', color: '#DC2626' }} >
+                    {error}
+                  </Typography>
+                ) : results.length === 0 && !loading ? (
+                  <Typography sx={{ px: 1.5, py: 2, fontSize: '0.88rem', color: '#6B7280' }}>
+                    No matching places found. Try another city or country.
+                  </Typography>
+                ) : (
+                  results.map((item, idx) => (
+                    <Box
+                      key={item.id}
+                      onClick={() => handleSelectGeo(item)}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 1.5,
+                        px: 1.5,
+                        py: 1.2,
+                        borderRadius: '12px',
+                        cursor: 'pointer',
+                        bgcolor: idx === activeIndex ? '#F5F6F8' : 'transparent',
+                        '&:hover': { bgcolor: '#F5F6F8' },
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+                        <Box
+                          sx={{
+                            width: 44,
+                            height: 44,
+                            borderRadius: '12px',
+                            bgcolor: '#FFF3EE',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                          }}
+                        >
+                          <PlaceOutlinedIcon sx={{ color: '#FF4A1C', fontSize: 22 }} />
+                        </Box>
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography sx={{ fontSize: '0.92rem', fontWeight: 600, color: '#111827' }} noWrap>
+                            {item.formattedAddress}
+                          </Typography>
+                          <Typography sx={{ fontSize: '0.78rem', color: '#6B7280' }} noWrap>
+                            {[item.city, item.state, item.country].filter(Boolean).join(', ') || 'Destination'}
+                          </Typography>
+                        </Box>
+                      </Box>
+                      {item.countryCode && (
+                        <Box
+                          component="span"
+                          sx={{
+                            px: 1,
+                            py: 0.3,
+                            borderRadius: '6px',
+                            bgcolor: '#F3F4F6',
+                            color: '#374151',
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            flexShrink: 0,
+                          }}
+                        >
+                          {item.countryCode}
+                        </Box>
+                      )}
+                    </Box>
+                  ))
+                )}
+            </>
           ) : (
-                results.map((item, idx) => (
-          <Box
-            key={item.id}
-            onClick={() => handleSelectGeo(item)}
-            onMouseEnter={() => setActiveIndex(idx)}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 1.5,
-              px: 1.5,
-              py: 1.2,
-              borderRadius: '12px',
-              cursor: 'pointer',
-              bgcolor: idx === activeIndex ? '#F5F6F8' : 'transparent',
-              '&:hover': { bgcolor: '#F5F6F8' },
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0 }}>
+            <>
+              {/* Current geolocation option */}
               <Box
+                onClick={handleUseCurrentLocation}
                 sx={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: '12px',
-                  bgcolor: '#FFF3EE',
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  flexShrink: 0,
+                  gap: 1.75,
+                  px: 1.5,
+                  py: 1.2,
+                  borderRadius: '14px',
+                  cursor: 'pointer',
+                  '&:hover': { bgcolor: '#F5F6F8' },
                 }}
               >
-                <PlaceOutlinedIcon sx={{ color: '#FF4A1C', fontSize: 22 }} />
+                <Box
+                  sx={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: '12px',
+                    bgcolor: '#EFF6FF',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
+                  <MyLocationIcon sx={{ color: '#2563EB', fontSize: 22 }} />
+                </Box>
+                <Box>
+                  <Typography sx={{ fontSize: '0.95rem', fontWeight: 600, color: '#111827' }}>
+                    Nearby
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.8rem', color: '#6B7280' }}>
+                    Find what&apos;s around your current location
+                  </Typography>
+                </Box>
               </Box>
-              <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontSize: '0.92rem', fontWeight: 600, color: '#111827' }} noWrap>
-                  {item.formattedAddress}
-                </Typography>
-                <Typography sx={{ fontSize: '0.78rem', color: '#6B7280' }} noWrap>
-                  {[item.city, item.state, item.country].filter(Boolean).join(', ') || 'Destination'}
-                </Typography>
-              </Box>
-            </Box>
-            {item.countryCode && (
-              <Box
-                component="span"
-                sx={{
-                  px: 1,
-                  py: 0.3,
-                  borderRadius: '6px',
-                  bgcolor: '#F3F4F6',
-                  color: '#374151',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  flexShrink: 0,
-                }}
-              >
-                {item.countryCode}
-              </Box>
-            )}
-          </Box>
-          ))
-              )}
-        </>
-      ) : (
-      <>
-        {/* Current geolocation option */}
-        <Box
-          onClick={handleUseCurrentLocation}
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.75,
-            px: 1.5,
-            py: 1.2,
-            borderRadius: '14px',
-            cursor: 'pointer',
-            '&:hover': { bgcolor: '#F5F6F8' },
-          }}
-        >
-          <Box
-            sx={{
-              width: 48,
-              height: 48,
-              borderRadius: '12px',
-              bgcolor: '#EFF6FF',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <MyLocationIcon sx={{ color: '#2563EB', fontSize: 22 }} />
-          </Box>
-          <Box>
-            <Typography sx={{ fontSize: '0.95rem', fontWeight: 600, color: '#111827' }}>
-              Nearby
-            </Typography>
-            <Typography sx={{ fontSize: '0.8rem', color: '#6B7280' }}>
-              Find what&apos;s around your current location
-            </Typography>
-          </Box>
-        </Box>
 
-        {/* Popular Destinations matching screenshot */}
-        {POPULAR_PLACES.map((place) => (
-          <Box
-            key={place.id}
-            onClick={() => handleSelectPreset(place)}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.75,
-              px: 1.5,
-              py: 1.2,
-              borderRadius: '14px',
-              cursor: 'pointer',
-              '&:hover': { bgcolor: '#F5F6F8' },
-            }}
-          >
-            <Box
-              sx={{
-                width: 48,
-                height: 48,
-                borderRadius: '12px',
-                bgcolor: place.bg,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <LandmarkIcon type={place.icon} color={place.color} />
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontSize: '0.95rem', fontWeight: 600, color: '#111827' }} noWrap>
-                {place.title}
-              </Typography>
-              <Typography sx={{ fontSize: '0.8rem', color: '#6B7280' }} noWrap>
-                {place.subtitle}
-              </Typography>
-            </Box>
-          </Box>
-        ))}
-      </>
+              {/* Popular Destinations matching screenshot */}
+              {POPULAR_PLACES.map((place) => (
+                <Box
+                  key={place.id}
+                  onClick={() => handleSelectPreset(place)}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1.75,
+                    px: 1.5,
+                    py: 1.2,
+                    borderRadius: '14px',
+                    cursor: 'pointer',
+                    '&:hover': { bgcolor: '#F5F6F8' },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      width: 48,
+                      height: 48,
+                      borderRadius: '12px',
+                      bgcolor: place.bg,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <LandmarkIcon type={place.icon} color={place.color} />
+                  </Box>
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography sx={{ fontSize: '0.95rem', fontWeight: 600, color: '#111827' }} noWrap>
+                      {place.title}
+                    </Typography>
+                    <Typography sx={{ fontSize: '0.8rem', color: '#6B7280' }} noWrap>
+                      {place.subtitle}
+                    </Typography>
+                  </Box>
+                </Box>
+              ))}
+            </>
           )}
-    </Paper>
-  )
-}
+        </Paper>
+      )
+      }
     </Box >
   );
 }

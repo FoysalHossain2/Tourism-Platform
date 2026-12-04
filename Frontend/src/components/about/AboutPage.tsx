@@ -2,9 +2,7 @@ import AboutHero from './AboutHero';
 import AboutIntroSection from './AboutIntroSection';
 import AboutStatsSection from './AboutStatsSection';
 import AboutNatureSection from './AboutNatureSection';
-import TravelMarquee from './TravelMarquee';
 import AboutServicesRow from './AboutServicesRow';
-import AboutTeamSection from './AboutTeamSection';
 import AboutTestimonialsSection from './AboutTestimonialsSection';
 import AboutTravelProcess from './AboutTravelProcess';
 import AboutFAQSection from './AboutFAQSection';
@@ -17,9 +15,7 @@ export default function AboutPage() {
       <AboutIntroSection />
       <AboutStatsSection />
       <AboutNatureSection />
-      <TravelMarquee />
       <AboutServicesRow />
-      <AboutTeamSection />
       <AboutTestimonialsSection />
       <AboutTravelProcess />
       <AboutFAQSection />

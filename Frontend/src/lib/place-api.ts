@@ -15,7 +15,16 @@ export async function submitPlace(draft: PlaceDraft) {
     const extension = p.name.match(/\.[a-z0-9]{1,10}$/i)?.[0] ?? '';
     fd.append('photos', p.file, `${p.id}${extension}`);
   });
-  const res = await fetch(`${API_URL}/destinations/submissions`, { method: 'POST', body: fd });
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/destinations/submissions`, {
+      method: 'POST',
+      credentials: 'include',
+      body: fd,
+    });
+  } catch {
+    throw new Error(`Cannot connect to backend server (${API_URL}). Make sure the backend is running.`);
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => null);
     throw new Error(body?.message ?? body?.error?.message ?? 'Submit failed');
