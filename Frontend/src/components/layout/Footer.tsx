@@ -1,398 +1,309 @@
 'use client';
 
-import React, { useState } from 'react';
 import Link from 'next/link';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import TextField from '@mui/material/TextField';
-import IconButton from '@mui/material/IconButton';
-import Stack from '@mui/material/Stack';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import FacebookOutlinedIcon from '@mui/icons-material/FacebookOutlined';
-import TwitterIcon from '@mui/icons-material/Twitter';
-import LanguageIcon from '@mui/icons-material/Language';
-import InstagramIcon from '@mui/icons-material/Instagram';
+import { FormEvent } from 'react';
 import Logo from '@/components/common/Logo';
 
+/* ---------- data ---------- */
+
+const columns = [
+  {
+    title: 'Company',
+    links: [
+      { label: 'About us',  href: '/about'   },
+      { label: 'Carrer',    href: '/career'  },
+      { label: 'Blog',      href: '/blog'    },
+      { label: 'Partner',   href: '/partner' },
+    ],
+  },
+  {
+    title: 'Useful Links',
+    links: [
+      { label: 'Privacy Policy',    href: '/privacy-policy' },
+      { label: 'Terms & Conditions',href: '/terms'          },
+      { label: 'Register',          href: '/register'       },
+      { label: 'Stories',           href: '/stories'        },
+    ],
+  },
+  {
+    title: 'Services',
+    links: [
+      { label: 'Tour Packages',        href: '/tour-packages'      },
+      { label: 'Travel Guides & Tips', href: '/travel-guides'      },
+      { label: 'Local Experiences',    href: '/local-experiences'  },
+      { label: 'Travel Insurance',     href: '/travel-insurance'   },
+    ],
+  },
+];
+
+const legalLinks = [
+  { label: 'Terms of USA',        href: '/terms-usa'    },
+  { label: 'Privacy and cookies', href: '/cookies'      },
+  { label: 'How the site works',  href: '/how-it-works' },
+];
+
+/* ---------- icons ---------- */
+
+const iconProps = {
+  width: 18,
+  height: 18,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.6,
+  strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+};
+
+const socials = [
+  {
+    label: 'Facebook',
+    href: '#',
+    icon: (
+      <svg {...iconProps}>
+        <path d="M14 8h2.5V4.5H14a3.5 3.5 0 0 0-3.5 3.5v2H8v3.5h2.5V21H14v-7.5h2.5L17 10h-3V8z" />
+      </svg>
+    ),
+  },
+  {
+    label: 'X',
+    href: '#',
+    icon: (
+      <svg {...iconProps}>
+        <path d="M4 4l16 16M20 4L4 20" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Dribbble',
+    href: '#',
+    icon: (
+      <svg {...iconProps}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M5.5 6.5c4 .5 9 3 13 11M3.5 12.5c5-1 10-.5 15 3M8.5 3.5c3 3 5 7 6 15" />
+      </svg>
+    ),
+  },
+  {
+    label: 'Instagram',
+    href: '#',
+    icon: (
+      <svg {...iconProps}>
+        <rect x="4" y="4" width="16" height="16" rx="4.5" />
+        <circle cx="12" cy="12" r="3.6" />
+        <circle cx="16.8" cy="7.2" r="0.6" fill="currentColor" />
+      </svg>
+    ),
+  },
+];
+
+/* ---------- payment tiles ---------- */
+
+const tile =
+  'flex h-[38px] w-[60px] shrink-0 items-center justify-center rounded-[6px] bg-white shadow-[0_2px_6px_rgba(0,0,0,0.18)] sm:h-[40px] sm:w-[68px]';
+
+function Payments() {
+  return (
+    <ul className="flex flex-wrap items-center gap-2">
+      <li className={tile} aria-label="Visa">
+        <span className="text-[19px] font-black italic tracking-tight text-[#1a1f71]">VISA</span>
+      </li>
+      <li className={tile} aria-label="Diners Club">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+          <circle cx="12" cy="12" r="11" fill="#0079be" />
+          <circle cx="12" cy="12" r="8" fill="#fff" />
+          <path d="M9.5 7.5v9a4.5 4.5 0 0 1 0-9zm5 0a4.5 4.5 0 0 1 0 9z" fill="#0079be" />
+        </svg>
+      </li>
+      <li className={`${tile} relative overflow-hidden`} aria-label="Discover">
+        <span className="-mt-2 text-[9px] font-extrabold text-[#222]">DISCOVER</span>
+        <svg className="absolute bottom-0 right-0" width="34" height="14" viewBox="0 0 34 14" aria-hidden>
+          <path d="M34 0v14H0C16 14 28 8 34 0z" fill="#f47216" />
+        </svg>
+      </li>
+      <li className={tile} aria-label="Mastercard">
+        <svg width="32" height="20" viewBox="0 0 32 20" aria-hidden>
+          <circle cx="11" cy="10" r="9" fill="#eb001b" />
+          <circle cx="21" cy="10" r="9" fill="#f79e1b" />
+          <path d="M16 2.9a9 9 0 0 1 0 14.2 9 9 0 0 1 0-14.2z" fill="#ff5f00" />
+        </svg>
+      </li>
+      <li className={tile} aria-label="Google Pay">
+        <span className="flex items-center gap-0.5 text-[12px] font-medium text-[#5f6368]">
+          <span className="text-[13px] font-bold text-[#4285f4]">G</span>Pay
+        </span>
+      </li>
+    </ul>
+  );
+}
+
+/* ---------- component ---------- */
+
 export default function Footer() {
-  const [email, setEmail] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
-
-  const handleSubscribe = (e: React.FormEvent) => {
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (email) {
-      setSubscribed(true);
-      setEmail('');
-    }
-  };
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <Box
-      component="footer"
-      sx={{
-        bgcolor: '#FAF7F2',
-        color: '#111827',
-        pt: { xs: 8, md: 12 },
-        pb: 4,
-        px: { xs: 2.5, sm: 4, md: 6 },
-        position: 'relative',
-      }}
-    >
-        <Box sx={{ maxWidth: 1630, mx: 'auto' }}>
-          {/* Top Links Grid */}
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: '1fr',
-                sm: 'repeat(2, 1fr)',
-                md: '1.4fr 1fr 1fr 1fr 1.2fr',
-              },
-              gap: { xs: 4, md: 3, lg: 4 },
-              mb: { xs: 6, md: 8 },
-            }}
-          >
-            {/* Brand Info */}
-            <Box>
-              <Box sx={{ mb: 2 }}>
-                <Logo height={56} />
-              </Box>
-              <Typography sx={{ color: '#6B7280', fontSize: '0.9rem', lineHeight: 1.6, mb: 3, maxWidth: 280 }}>
-                This service has taken my business to a whole new level. The design and functionality and user friendly.
-              </Typography>
+    <footer className="relative bg-[#FFF2EE] font-sans text-[#111]">
+      <div className="mx-auto w-full max-w-[1600px] px-4 pb-6 pt-12 sm:px-8 lg:px-10 lg:pt-[84px]">
 
-              {/* Social Icons */}
-              <Stack direction="row" spacing={1.5}>
-                {[
-                  { icon: <FacebookOutlinedIcon sx={{ fontSize: 18 }} />, label: 'Facebook' },
-                  { icon: <TwitterIcon sx={{ fontSize: 18 }} />, label: 'Twitter' },
-                  { icon: <LanguageIcon sx={{ fontSize: 18 }} />, label: 'Website' },
-                  { icon: <InstagramIcon sx={{ fontSize: 18 }} />, label: 'Instagram' },
-                ].map((s, idx) => (
-                  <IconButton
-                    key={idx}
-                    aria-label={s.label}
-                    sx={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: '10px',
-                      bgcolor: '#FFFFFF',
-                      color: '#4B5563',
-                      border: '1px solid #ECECEC',
-                      transition: 'all 0.2s',
-                      '&:hover': {
-                        bgcolor: '#FF4A1C',
-                        color: '#FFFFFF',
-                        borderColor: '#FF4A1C',
-                      },
-                    }}
-                  >
-                    {s.icon}
-                  </IconButton>
-                ))}
-              </Stack>
-            </Box>
+        {/* ===== top: brand + link columns ===== */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1fr_auto_auto_auto_auto] lg:gap-x-0">
 
-            {/* Company */}
-            <Box>
-              <Typography sx={{ fontWeight: 700, fontSize: '1rem', mb: 2.5, color: '#111827' }}>
-                Company
-              </Typography>
-              <Stack spacing={1.5}>
-                {['About us', 'Carrer', 'Blog', 'Partner'].map((item) => (
-                  <Typography
-                    key={item}
-                    component={Link}
-                    href="#"
-                    sx={{
-                      color: '#6B7280',
-                      fontSize: '0.9rem',
-                      textDecoration: 'none',
-                      transition: 'color 0.15s',
-                      '&:hover': { color: '#FF4A1C' },
-                    }}
-                  >
-                    {item}
-                  </Typography>
-                ))}
-              </Stack>
-            </Box>
-
-            {/* Useful Links */}
-            <Box>
-              <Typography sx={{ fontWeight: 700, fontSize: '1rem', mb: 2.5, color: '#111827' }}>
-                Useful Links
-              </Typography>
-              <Stack spacing={1.5}>
-                {['Privacy Policy', 'Terms & Conditions', 'Register', 'Stories'].map((item) => (
-                  <Typography
-                    key={item}
-                    component={Link}
-                    href={item === 'Register' ? '/register' : '#'}
-                    sx={{
-                      color: '#6B7280',
-                      fontSize: '0.9rem',
-                      textDecoration: 'none',
-                      transition: 'color 0.15s',
-                      '&:hover': { color: '#FF4A1C' },
-                    }}
-                  >
-                    {item}
-                  </Typography>
-                ))}
-              </Stack>
-            </Box>
-
-            {/* Services */}
-            <Box>
-              <Typography sx={{ fontWeight: 700, fontSize: '1rem', mb: 2.5, color: '#111827' }}>
-                Services
-              </Typography>
-              <Stack spacing={1.5}>
-                {['Tour Packages', 'Travel Guides & Tips', 'Local Experiences', 'Travel Insurance'].map((item) => (
-                  <Typography
-                    key={item}
-                    component={Link}
-                    href="#"
-                    sx={{
-                      color: '#6B7280',
-                      fontSize: '0.9rem',
-                      textDecoration: 'none',
-                      transition: 'color 0.15s',
-                      '&:hover': { color: '#FF4A1C' },
-                    }}
-                  >
-                    {item}
-                  </Typography>
-                ))}
-              </Stack>
-            </Box>
-
-            {/* Contact */}
-            <Box>
-              <Typography sx={{ fontWeight: 700, fontSize: '1rem', mb: 2.5, color: '#111827' }}>
-                Contact
-              </Typography>
-              <Typography sx={{ color: '#6B7280', fontSize: '0.9rem', lineHeight: 1.6, mb: 2 }}>
-                4140 Parker Rd. Allentown <br />
-                New Mexico 31134
-              </Typography>
-              <Typography sx={{ color: '#6B7280', fontSize: '0.85rem', mb: 0.5 }}>
-                Supporter :
-              </Typography>
-              <Typography
-                component="a"
-                href="tel:+7045550127"
-                sx={{
-                  color: '#FF4A1C',
-                  fontWeight: 700,
-                  fontSize: '1.05rem',
-                  textDecoration: 'none',
-                }}
-              >
-                +(704) 555-0127
-              </Typography>
-            </Box>
-          </Box>
-
-          {/* Middle Newsletter & Payment Card */}
-          <Box
-            sx={{
-              bgcolor: '#FFFFFF',
-              borderRadius: '10px',
-              border: '1px solid #ECECEC',
-              p: { xs: 3, sm: 4, md: 5 },
-              mb: 4,
-              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)',
-            }}
-          >
-            {/* Upper row: Testimonial note + Newsletter input */}
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: { xs: 'column', md: 'row' },
-                justifyContent: 'space-between',
-                alignItems: { xs: 'flex-start', md: 'center' },
-                gap: 4,
-                pb: 4,
-                borderBottom: '1px solid #F3F4F6',
-              }}
-            >
-              <Typography
-                sx={{
-                  color: '#4B5563',
-                  fontSize: { xs: '0.92rem', md: '0.98rem' },
-                  lineHeight: 1.6,
-                  maxWidth: 480,
-                }}
-              >
-                This service has taken my business to a whole new level. The design and functionality are both outstanding and user friendly.
-              </Typography>
-
-              <Box sx={{ width: { xs: '100%', md: 380 } }}>
-                <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', mb: 1.5, color: '#111827' }}>
-                  Your Newsletter
-                </Typography>
-                <Box
-                  component="form"
-                  onSubmit={handleSubscribe}
-                  sx={{
-                    position: 'relative',
-                    display: 'flex',
-                    alignItems: 'center',
-                  }}
+          {/* brand */}
+          <div className="col-span-2 lg:col-span-1 lg:max-w-[360px]">
+            <Logo height={52} />
+            <p className="mt-5 max-w-[340px] text-[16px] leading-[25.5px] text-[#4b4b5a]">
+              This service has taken my business to a whole new level. The design and functionality
+              and user friendly.
+            </p>
+            <div className="mt-4 flex items-center gap-4 text-[#444]">
+              {socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  aria-label={s.label}
+                  className="transition-colors hover:text-[#F4452B] focus-visible:text-[#F4452B] focus-visible:outline-none"
                 >
-                  <TextField
-                    fullWidth
-                    placeholder="Email address"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    size="small"
-                    sx={{
-                      '& .MuiOutlinedInput-root': {
-                        borderRadius: '10px',
-                        bgcolor: '#F9FAFB',
-                        pr: 6,
-                        '& fieldset': { borderColor: '#E5E7EB' },
-                        '&:hover fieldset': { borderColor: '#D1D5DB' },
-                        '&.Mui-focused fieldset': { borderColor: '#FF4A1C' },
-                      },
-                      '& .MuiOutlinedInput-input': {
-                        py: 1.2,
-                        fontSize: '0.9rem',
-                      },
-                    }}
-                  />
-                  <IconButton
-                    type="submit"
-                    aria-label="Subscribe"
-                    sx={{
-                      position: 'absolute',
-                      right: 6,
-                      bgcolor: '#FF4A1C',
-                      color: '#FFFFFF',
-                      width: 36,
-                      height: 36,
-                      borderRadius: '10px',
-                      '&:hover': {
-                        bgcolor: '#E03D12',
-                      },
-                    }}
-                  >
-                    <ArrowForwardIcon sx={{ fontSize: 18 }} />
-                  </IconButton>
-                </Box>
-                {subscribed && (
-                  <Typography sx={{ color: '#10B981', fontSize: '0.8rem', mt: 1, fontWeight: 500 }}>
-                    Thank you for subscribing!
-                  </Typography>
-                )}
-              </Box>
-            </Box>
+                  {s.icon}
+                </a>
+              ))}
+            </div>
+          </div>
 
-            {/* Lower row: Payment Channels and Policies */}
-            <Box
-              sx={{
-                pt: 3,
-                display: 'flex',
-                flexDirection: { xs: 'column', md: 'row' },
-                alignItems: { xs: 'flex-start', md: 'center' },
-                justifyContent: 'space-between',
-                gap: 2.5,
-              }}
+          {/* link columns */}
+          {columns.map((col, i) => (
+            <nav
+              key={col.title}
+              aria-label={col.title}
+              className={
+                i === 0
+                  ? 'lg:ml-0 lg:w-[247px] lg:pl-0'
+                  : i === 1
+                  ? 'lg:w-[313px]'
+                  : 'lg:w-[295px]'
+              }
             >
-              {/* Payment Channels */}
-              <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
-                <Typography sx={{ color: '#4B5563', fontSize: '0.85rem', fontWeight: 600 }}>
-                  Payment Channels :
-                </Typography>
-                {['VISA', 'Diners', 'DISCOVER', 'Mastercard', 'G Pay'].map((channel) => (
-                  <Box
-                    key={channel}
-                    sx={{
-                      px: 1.2,
-                      py: 0.4,
-                      border: '1px solid #E5E7EB',
-                      borderRadius: '6px',
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      color: '#374151',
-                      bgcolor: '#FAFAFA',
-                    }}
-                  >
-                    {channel}
-                  </Box>
+              <h3 className="text-[18px] font-semibold leading-none">{col.title}</h3>
+              <ul className="mt-[26px] space-y-[18px]">
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    <Link
+                      href={l.href}
+                      className="text-[16px] leading-[23px] text-[#222] transition-colors hover:text-[#F4452B]"
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
                 ))}
-              </Stack>
+              </ul>
+            </nav>
+          ))}
 
-              {/* Bottom Links */}
-              <Stack direction="row" spacing={3} flexWrap="wrap">
-                {['Terms of USA', 'Privacy and cookies', 'How the site works'].map((item) => (
-                  <Typography
-                    key={item}
-                    component={Link}
-                    href="#"
-                    sx={{
-                      color: '#6B7280',
-                      fontSize: '0.82rem',
-                      textDecoration: 'none',
-                      '&:hover': { color: '#FF4A1C' },
-                    }}
+          {/* contact */}
+          <div className="lg:w-[240px]">
+            <h3 className="text-[18px] font-semibold leading-none">Contact</h3>
+            <address className="mt-[26px] text-[18px] font-medium not-italic leading-[26px]">
+              4140 Parker Rd. Allentown
+              <br />
+              New Mexico 31134
+            </address>
+            <p className="mt-[22px] text-[16px] leading-6 text-[#222]">Supporter :</p>
+            <a
+              href="tel:+17045550127"
+              className="mt-2 block text-[21px] font-medium leading-8 text-[#F4452B]"
+            >
+              +(704) 555-0127
+            </a>
+          </div>
+        </div>
+
+        {/* ===== card: newsletter + payments + legal ===== */}
+        <div className="mt-12 rounded-[28px] bg-white px-5 py-8 sm:px-8 lg:mt-[84px] lg:rounded-[32px] lg:px-[50px] lg:py-[40px]">
+          <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+            <p className="max-w-[345px] pt-1 text-[16px] leading-[25.5px] text-[#4b4b5a]">
+              This service has taken my business to a whole new level. The design and functionality
+              are both outstanding and user friendly.
+            </p>
+
+            <div className="w-full lg:w-[478px]">
+              <h3 className="text-[20px] font-semibold leading-7">Your Newsletter</h3>
+              <form
+                onSubmit={onSubmit}
+                className="mt-[22px] flex h-[60px] items-center rounded-full bg-[#F5F6F8] py-2 pl-[30px] pr-2"
+              >
+                <label htmlFor="newsletter-email" className="sr-only">
+                  Email address
+                </label>
+                <input
+                  id="newsletter-email"
+                  type="email"
+                  required
+                  placeholder="Email address"
+                  className="min-w-0 flex-1 bg-transparent text-[14px] text-[#222] outline-none border-none ring-0 placeholder:text-[#888]"
+                />
+                <button
+                  type="submit"
+                  aria-label="Subscribe"
+                  className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full bg-[#FF4426] text-white transition hover:bg-[#e03a1e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4426]"
+                >
+                  <svg
+                    width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+                    aria-hidden
                   >
-                    {item}
-                  </Typography>
-                ))}
-              </Stack>
-            </Box>
-          </Box>
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </div>
 
-          {/* Bottom Bar: Copyright */}
-          <Box
-            sx={{
-              textAlign: 'center',
-              pt: 2,
-              color: '#6B7280',
-              fontSize: '0.85rem',
-            }}
-          >
-            2026{' '}
-            <span style={{ color: '#FF4A1C', fontWeight: 600 }}>Themepure</span>{' '}
-            © All rights reserved
-          </Box>
-        </Box>
+          <hr className="my-8 border-t border-[#E9E9EC] lg:mt-[44px] lg:mb-[28px]" />
 
-        {/* Floating Scroll-to-Top Button */}
-        <IconButton
-          onClick={scrollToTop}
-          aria-label="Scroll to top"
-          sx={{
-            position: 'fixed',
-            bottom: 28,
-            right: 28,
-            zIndex: 1000,
-            bgcolor: '#FFFFFF',
-            color: '#111827',
-            width: 44,
-            height: 44,
-            borderRadius: '50%',
-            boxShadow: '0 4px 16px rgba(0, 0, 0, 0.12)',
-            border: '1px solid #ECECEC',
-            transition: 'all 0.25s ease',
-            '&:hover': {
-              bgcolor: '#FF4A1C',
-              color: '#FFFFFF',
-              borderColor: '#FF4A1C',
-              transform: 'translateY(-3px)',
-            },
-          }}
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="mb-3 text-[15px] font-medium leading-5">Payment Channels :</p>
+              <Payments />
+            </div>
+
+            <ul className="flex flex-wrap gap-x-6 gap-y-3 lg:gap-x-[38px] lg:pb-2">
+              {legalLinks.map((l) => (
+                <li key={l.label}>
+                  <Link
+                    href={l.href}
+                    className="text-[15px] font-medium leading-6 text-[#111] transition-colors hover:text-[#F4452B]"
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* ===== copyright ===== */}
+        <p className="mt-6 text-center text-[16px] leading-6 text-[#111]">
+          2026 <span className="text-[#F4452B]">Themepure</span> © All rights reserved
+        </p>
+      </div>
+
+      {/* scroll to top */}
+      <button
+        type="button"
+        aria-label="Scroll to top"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        className="fixed bottom-6 right-4 z-40 flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white shadow-[0_6px_18px_rgba(0,0,0,0.18)] transition hover:-translate-y-0.5 sm:right-6 lg:right-[30px]"
+      >
+        <svg
+          width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="#111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+          aria-hidden
         >
-          <KeyboardArrowUpIcon sx={{ fontSize: 24 }} />
-        </IconButton>
-      </Box>
-      );
+          <path d="M6 15l6-6 6 6" />
+        </svg>
+      </button>
+    </footer>
+  );
 }
