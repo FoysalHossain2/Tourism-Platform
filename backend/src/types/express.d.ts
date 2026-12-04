@@ -1,26 +1,19 @@
+import 'express';
 import type { Role, MemberRole } from '../constants';
 
-declare global {
-  namespace Express {
-    interface User {
+declare module 'express' {
+  interface Request {
+    user?: {
       id: string;
       _id: any;
       role: Role;
       email: string;
       status?: string;
-    }
-
-    interface AgencyContext {
+    };
+    agency?: {
       id: string;
       memberRole: MemberRole;
       ownerId: string;
-    }
-
-    interface Request {
-      user?: User;
-      agency?: AgencyContext;
-    }
+    };
   }
 }
-
-export {};
