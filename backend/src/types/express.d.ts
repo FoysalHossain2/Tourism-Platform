@@ -1,16 +1,26 @@
-import type { MemberRole, Role } from "../constants";
+import type { Role, MemberRole } from '../constants';
 
 declare global {
   namespace Express {
+    interface User {
+      id: string;
+      _id: any;
+      role: Role;
+      email: string;
+      status?: string;
+    }
+
+    interface AgencyContext {
+      id: string;
+      memberRole: MemberRole;
+      ownerId: string;
+    }
+
     interface Request {
-      user?: any;
-      agency?: { id: string; memberRole: MemberRole; ownerId: string };
-      files?: {
-        [fieldname: string]: Express.Multer.File[];
-      };
-      file?: Express.Multer.File;
+      user?: User;
+      agency?: AgencyContext;
     }
   }
 }
 
-export { };
+export {};
