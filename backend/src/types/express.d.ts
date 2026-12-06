@@ -1,7 +1,6 @@
-import 'express';
 import type { Role, MemberRole } from '../constants';
 
-declare module 'express' {
+declare module 'express-serve-static-core' {
   interface Request {
     user?: {
       id: string;

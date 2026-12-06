@@ -95,8 +95,8 @@ const Star = () => (
   </svg>
 );
 
-const Icon = ({ d, size = 16 }: { d: React.ReactNode; size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+const Icon = ({ d, size = 16, fill = 'none' }: { d: React.ReactNode; size?: number; fill?: string }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     {d}
   </svg>
 );
@@ -110,8 +110,18 @@ const CalendarIcon = () => (
 const UserIcon = () => (
   <Icon d={<><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>} />
 );
-const HeartIcon = () => (
-  <Icon size={18} d={<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.7 0-3.3.8-4.5 2.2C10.8 3.8 9.200 3 7.500 3A5.500 5.500 0 0 0 2 8.500c0 2.300 1.500 4 3 5.500l7 7Z" />} />
+const HeartIcon = ({ filled = false }: { filled?: boolean }) => (
+  <Icon
+    size={19}
+    fill={filled ? 'currentColor' : 'none'}
+    d={<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z" />}
+  />
+);
+
+const NavChevron = ({ dir }: { dir: 'left' | 'right' }) => (
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+    <path d={dir === 'left' ? 'm15 6-6 6 6 6' : 'm9 6 6 6-6 6'} />
+  </svg>
 );
 
 function SearchBar() {
@@ -153,72 +163,115 @@ function TourCard({
   onHoverStart: () => void;
   onHoverEnd: () => void;
 }) {
-  const imgUrl =
-    place.image ||
-    place.images?.[0]?.url ||
-    'https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=800&q=80';
+  const images = useMemo(() => {
+    const urls = [place.image, ...(place.images?.map((i) => i.url) ?? [])]
+      .filter((u): u is string => Boolean(u))
+      .map(resolveImageUrl);
+    return Array.from(new Set(urls)).slice(0, 7);
+  }, [place]);
+
+  const [slide, setSlide] = useState(0);
+  const [saved, setSaved] = useState(false);
+
+  const photos = images.length ? images : [resolveImageUrl()];
+  const total = photos.length;
+  const active = Math.min(slide, total - 1);
+  const hasCarousel = total > 1;
+
   const regionLabel = place.region || place.division || place.country;
   const rating = place.rating ?? 4.8;
   const reviewCount = place.reviewCount ?? 5;
-  const description =
-    place.shortBio ||
-    place.description ||
-    `Discover the natural beauty and local highlights of ${place.name} in ${regionLabel}, ${place.country}.`;
+  const href = `/destinations/${place.slug || place._id}`;
+
+  const step = (e: React.MouseEvent, dir: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setSlide((s) => (s + dir + total) % total);
+  };
 
   return (
     <article
       id={place.slug}
       onMouseEnter={onHoverStart}
       onMouseLeave={onHoverEnd}
-      className={`overflow-hidden rounded-2xl bg-white shadow-[0_4px_24px_rgba(0,0,0,0.07)] transition ${isHovered ? 'ring-2-orange' : ''
-        }`}
+      className={`tour-card ${isHovered ? 'tour-card--active' : ''}`}
     >
-      <div className="relative h-[233px] w-full">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imgUrl} alt={place.name} className="h-full w-full object-cover" />
+      <div className="tour-card__media">
+        {photos.map((src, i) => (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            key={`${src}-${i}`}
+            src={src}
+            alt={`${place.name} photo ${i + 1}`}
+            className={`tour-card__img ${i === active ? 'is-active' : ''}`}
+            loading={i === 0 ? 'eager' : 'lazy'}
+          />
+        ))}
+        <span className="tour-card__shade" />
+
+        {/* Whole photo opens the destination; controls sit above it */}
+        <Link href={href} className="tour-card__link" aria-label={`View ${place.name}`} />
+
         <button
-          aria-label="Save to wishlist"
-          className="absolute right-3 top-3 flex h-[30px] w-[30px] items-center justify-center rounded-full bg-white text-gray-800 transition hover:text-[#F4491E]"
+          type="button"
+          onClick={() => setSaved((v) => !v)}
+          aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+          aria-pressed={saved}
+          className={`tour-card__heart ${saved ? 'is-saved' : ''}`}
         >
-          <HeartIcon />
+          <HeartIcon filled={saved} />
         </button>
-      </div>
 
-      <div className="p-6 pb-6">
-        <div className="flex items-center gap-2 text-[13px] text-gray-600">
-          <span className="flex gap-[2px]">
-            {
-              Array.from({ length: Math.round(rating) }).map((_, i) => (
+        {hasCarousel && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => step(e, -1)}
+              aria-label="Previous photo"
+              className="tour-card__nav tour-card__nav--prev"
+            >
+              <NavChevron dir="left" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => step(e, 1)}
+              aria-label="Next photo"
+              className="tour-card__nav tour-card__nav--next"
+            >
+              <NavChevron dir="right" />
+            </button>
+          </>
+        )}
+
+        <div className="tour-card__content">
+          <div className="tour-card__rating">
+            <span className="tour-card__stars">
+              {Array.from({ length: Math.round(rating) }).map((_, i) => (
                 <Star key={i} />
-              ))
-            }
-          </span>
-          <span>
-            {rating.toFixed(1)} ({String(reviewCount).padStart(2, '0')} Reviews)
-          </span>
-          {place.category && (
-            <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-medium capitalize text-orange-700">
-              {place.category}
+              ))}
             </span>
-          )}
+            <span>
+              {rating.toFixed(1)} ({String(reviewCount).padStart(2, '0')} Reviews)
+            </span>
+          </div>
+
+          <h3 className="tour-card__title">{place.name}</h3>
+
+          <p className="tour-card__where">
+            <PinIcon />
+            <span>
+              {regionLabel}, {place.country}
+            </span>
+          </p>
         </div>
 
-        <Link href={`/destinations/${place.slug || place._id}`} className="block">
-          <h3 className="mt-3 min-h-[60px] text-[24px] font-medium leading-[30px] text-gray-900 hover:text-[#F4491E]">
-            {place.name}
-          </h3>
-        </Link>
-
-        <p className="mt-3 min-h-[72px] text-[14px] leading-6 text-gray-600">
-          {description}
-        </p>
-
-        <div className="mt-3 flex items-center gap-2 text-[16px] text-gray-600">
-          <PinIcon />
-          <span>
-            {regionLabel}, {place.country}
-          </span>
-        </div>
+        {hasCarousel && (
+          <div className="tour-card__dots" aria-hidden>
+            {photos.map((src, i) => (
+              <span key={`${src}-dot-${i}`} className={`tour-card__dot ${i === active ? 'is-active' : ''}`} />
+            ))}
+          </div>
+        )}
       </div>
     </article>
   );
@@ -374,7 +427,7 @@ function DestinationContent() {
             </div>
 
             {/* Grouped Country -> Region Destination Cards */}
-            < div className="mt-6 space-y-8" >
+            <div className="mt-6 space-y-8">
               {
                 Object.entries(grouped).map(([country, regions]) => (
                   <div key={country}>
