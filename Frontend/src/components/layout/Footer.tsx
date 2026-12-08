@@ -149,10 +149,10 @@ export default function Footer() {
       <div className="mx-auto w-full max-w-[1600px] px-4 pb-6 pt-12 sm:px-8 lg:px-10 lg:pt-[84px]">
 
         {/* ===== top: brand + link columns ===== */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1fr_auto_auto_auto_auto] lg:gap-x-0">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr] lg:gap-x-6 xl:gap-x-8">
 
           {/* brand */}
-          <div className="col-span-2 lg:col-span-1 lg:max-w-[360px]">
+          <div className="col-span-2 min-w-0 lg:col-span-1 lg:max-w-[360px]">
             <Logo height={52} />
             <p className="mt-5 max-w-[340px] text-[16px] leading-[25.5px] text-[#4b4b5a]">
               This service has taken my business to a whole new level. The design and functionality
@@ -173,18 +173,8 @@ export default function Footer() {
           </div>
 
           {/* link columns */}
-          {columns.map((col, i) => (
-            <nav
-              key={col.title}
-              aria-label={col.title}
-              className={
-                i === 0
-                  ? 'lg:ml-0 lg:w-[247px] lg:pl-0'
-                  : i === 1
-                  ? 'lg:w-[313px]'
-                  : 'lg:w-[295px]'
-              }
-            >
+          {columns.map((col) => (
+            <nav key={col.title} aria-label={col.title} className="min-w-0">
               <h3 className="text-[18px] font-semibold leading-none">{col.title}</h3>
               <ul className="mt-[26px] space-y-[18px]">
                 {col.links.map((l) => (
@@ -202,7 +192,7 @@ export default function Footer() {
           ))}
 
           {/* contact */}
-          <div className="lg:w-[240px]">
+          <div className="min-w-0">
             <h3 className="text-[18px] font-semibold leading-none">Contact</h3>
             <address className="mt-[26px] text-[18px] font-medium not-italic leading-[26px]">
               4140 Parker Rd. Allentown
